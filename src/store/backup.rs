@@ -194,7 +194,11 @@ impl RecipeStore {
         let mut manifest: Option<HashMap<u32, PathBuf>> = None;
 
         for entry in entries {
-            let mut entry = entry.expect("read on Vec<u8> is infallible.");
+            let mut entry = entry.map_err(|e| Error::Deserialisation {
+                cause: format!("entry: {e}"),
+                context: Context::Backup,
+            })?;
+
             let pseudo_path = entry
                 .path()
                 .map_err(|e| Error::Deserialisation {
