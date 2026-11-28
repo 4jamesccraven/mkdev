@@ -133,116 +133,59 @@ impl RecipeStore {
         tar_bytes: &[u8],
         on_progress: impl Fn(usize, &Path),
     ) -> Result<(), Error> {
-        let mut archive = tar::Archive::new(tar_bytes);
-        let entries = archive
-            .entries()
-            .expect("infallible on newly constructed Archive object");
+        let backup = StoreBackup::from_tar(tar_bytes)?;
+        backup.install(on_progress, self)
+    }
+}
 
-        let mut pseudo_paths = Vec::new();
-        let mut contents = Vec::new();
+/// An in-memory representation of a backup.
+///
+/// Allows for importing and exporting.
+#[derive(Debug)]
+pub struct StoreBackup {
+    /// The mapping of parent IDs to real fs paths.
+    pub manifest: HashMap<u32, PathBuf>,
+    /// The data stored for a single recipe in the backup.
+    pub entries: Vec<BackupEntry>,
+}
+
+impl StoreBackup {
+    /// Read a backup from a tar archive.
+    pub fn from_tar(bytes: &[u8]) -> Result<Self, Error> {
+        let mut archive = tar::Archive::new(bytes);
         let mut manifest: Option<HashMap<u32, PathBuf>> = None;
+        let mut pending_entries = Vec::new();
+        let manifest_path = Path::new(MANIFEST_FILE);
 
-        for entry in entries {
-            let mut entry = entry.map_err(|e| Error::Deserialisation {
-                cause: format!("entry: {e}"),
-                context: Context::Backup,
-            })?;
+        for entry in archive
+            .entries()
+            .expect("infallible on newly constructed archive")
+        {
+            let (path, contents) = read_tar_entry(entry)?;
 
-            let pseudo_path = entry
-                .path()
-                .map_err(|e| Error::Deserialisation {
-                    cause: format!("invalid path in archive: {e}"),
-                    context: Context::Backup,
-                })?
-                .to_path_buf();
-
-            let mut content_bytes = Vec::new();
-            entry
-                .read_to_end(&mut content_bytes)
-                .expect("read on Vec<u8> is infallible.");
-
-            if pseudo_path == Path::new(MANIFEST_FILE) {
-                manifest = Some(serde_json::from_slice(&content_bytes).map_err(|e| {
+            if path == manifest_path {
+                manifest = Some(serde_json::from_slice(&contents).map_err(|e| {
                     Error::Deserialisation {
                         cause: e.to_string(),
                         context: Context::Backup,
                     }
                 })?);
-                continue;
+            } else {
+                pending_entries.push((path, contents));
             }
-
-            pseudo_paths.push(pseudo_path);
-            contents.push(content_bytes);
         }
 
-        let Some(manifest) = manifest else {
-            return Err(Error::Deserialisation {
-                cause: "no 'mk::manifest.json' in backup".into(),
-                context: Context::Backup,
-            });
-        };
-
-        let real_paths = StoreBackupOld {
-            manifest,
-            paths: pseudo_paths,
-        }
-        .to_real_paths()
-        .ok_or_else(|| Error::Deserialisation {
-            cause: "one or more invalid paths in backup".into(),
+        let manifest = manifest.ok_or_else(|| Error::Deserialisation {
+            cause: format!("no '{MANIFEST_FILE}' in archive"),
             context: Context::Backup,
         })?;
 
-        let targets: Vec<_> = real_paths.into_iter().zip(contents).collect();
-        self.install_backup_with_progress(&targets, on_progress)
-    }
+        let entries = pending_entries
+            .into_iter()
+            .map(|(path, contents)| BackupEntry::resolved_from(path, contents, &manifest))
+            .collect::<Result<Vec<_>, Error>>()?;
 
-    /// Installs each recipe and its data, calling the provided callback with the total
-    /// number of entries to be unpacked and the most recently unpacked path.
-    ///
-    /// Returns an [`Err`] if a path is not absolute, or if the user doesn't have permission to
-    /// write the provided files.
-    pub fn install_backup_with_progress(
-        &mut self,
-        targets: &[(PathBuf, Vec<u8>)],
-        on_progress: impl Fn(usize, &Path),
-    ) -> Result<(), Error> {
-        let existing_indices: HashSet<_> = self.indices.iter().cloned().collect();
-
-        let target_len = targets.len();
-        for (target, content) in targets {
-            // Get the target index.
-            let index = target.parent().ok_or_else(|| Error::Deserialisation {
-                // TODO: i18n
-                cause: format!("attempted to write orphaned recipe: {}", target.display()),
-                context: Context::Backup,
-            })?;
-
-            if !existing_indices.contains(index) {
-                self.push_index(index);
-            }
-
-            // Ensure the index exists.
-            fs::create_dir_all(index, Context::Backup)?;
-
-            // Write the recipe.
-            fs::write(target, content, Context::Backup)?;
-
-            on_progress(target_len, target);
-        }
-
-        self.synchronise()
-    }
-}
-
-#[derive(Debug)]
-pub struct StoreBackup {
-    pub manifest: HashMap<u32, PathBuf>,
-    pub entries: Vec<BackupEntry>,
-}
-
-impl StoreBackup {
-    pub fn from_tar(bytes: &[u8], on_progress: impl Fn(usize, &Path)) -> Result<Self, Error> {
-        todo!()
+        Ok(Self { manifest, entries })
     }
 
     /// Create a backup representation from a list of paths.
@@ -305,8 +248,7 @@ impl StoreBackup {
     /// Reads the source of all entries, ensuring that their contents are loaded into memory.
     pub fn read_entries(&mut self) -> Result<(), Error> {
         self.entries.iter_mut().try_for_each(|e| {
-            let contents = fs::read(&e.source, Context::Backup)?;
-            e.contents = contents;
+            e.contents = fs::read(&e.source, Context::Backup)?;
             Ok(())
         })
     }
@@ -317,6 +259,37 @@ impl StoreBackup {
             cause: e.to_string(),
             context: Context::Backup,
         })
+    }
+
+    /// Install all the entries in the backup using the given store.
+    pub fn install(
+        &self,
+        on_progress: impl Fn(usize, &Path),
+        store: &mut RecipeStore,
+    ) -> Result<(), Error> {
+        let existing_indices: HashSet<_> = store.pick_indices().cloned().collect();
+
+        let target_len = self.entries.len();
+        for entry in &self.entries {
+            let dest = &entry.source;
+            let content = &entry.contents;
+            let index = &self.manifest[&entry.index];
+
+            if !existing_indices.contains(index) {
+                store.push_index(index);
+            }
+
+            // Ensure the index exists.
+            fs::create_dir_all(index, Context::Backup)?;
+
+            // Write the recipe.
+            fs::write(dest, content, Context::Backup)?;
+
+            on_progress(target_len, dest);
+        }
+
+        // TODO: This can probably be avoided if we give the store a way to subsume a file.
+        store.synchronise()
     }
 
     /// Converts the backup into a tar file returned as bytes.
@@ -373,37 +346,82 @@ pub struct BackupEntry {
     pub contents: Vec<u8>,
 }
 
-/// A tar friendly representation of one or more store indices.
-#[derive(Debug)]
-struct StoreBackupOld {
-    /// Maps index placeholders to their absolute path.
-    pub manifest: HashMap<u32, PathBuf>,
-    /// Pseudo-absolute paths to recipes.
-    pub paths: Vec<PathBuf>,
+impl BackupEntry {
+    pub fn resolved_from(
+        pseudo_path: PathBuf,
+        contents: Vec<u8>,
+        manifest: &HashMap<u32, PathBuf>,
+    ) -> Result<Self, Error> {
+        let Some(parent) = pseudo_path.parent() else {
+            return Err(Error::Deserialisation {
+                cause: format!(
+                    "attempt to write orphaned recipe '{}'",
+                    pseudo_path.display()
+                ),
+                context: Context::Backup,
+            });
+        };
+
+        let index = parent //.
+            .to_string_lossy()
+            .parse::<u32>()
+            .map_err(|e| Error::Deserialisation {
+                cause: format!("could not parse parent index: {e}"),
+                context: Context::Backup,
+            })?;
+
+        let name =
+            pseudo_path
+                .file_name()
+                .map(PathBuf::from)
+                .ok_or_else(|| Error::Deserialisation {
+                    cause: "entry has no file name".to_string(),
+                    context: Context::Backup,
+                })?;
+
+        let source = manifest
+            .get(&index)
+            .ok_or_else(|| Error::Deserialisation {
+                cause: format!("no parent in manifest for id {index}"),
+                context: Context::Backup,
+            })?
+            .join(&name);
+
+        Ok(Self {
+            index,
+            name,
+            source,
+            contents,
+        })
+    }
 }
 
-impl StoreBackupOld {
-    /// Unpack the backup into a list of real paths.
-    pub fn to_real_paths(&self) -> Option<Vec<PathBuf>> {
-        self.paths.iter().map(|p| self.real_path(p)).collect()
-    }
+/// Parses the path and file contents from a single entry in a tar archive.
+fn read_tar_entry<'a, R>(
+    entry: Result<tar::Entry<'a, R>, std::io::Error>,
+) -> Result<(PathBuf, Vec<u8>), Error>
+where
+    R: std::io::Read + 'a,
+{
+    let mut entry = entry.map_err(|e| Error::Deserialisation {
+        cause: format!("entry: {e}"),
+        context: Context::Backup,
+    })?;
 
-    /// Resolve a backup entry to its original filesystem.
-    ///
-    /// Backup entries are stored in the tar with fake parents directories, in a form like
-    /// `1/my_recipe.toml`. This decodes the parent into something real like
-    /// `/home/user/.local/share/mkdev/my_recipe.toml`.
-    ///
-    /// This function returns for `None` in the following scenarios, which are all indicative of a
-    /// corrupt backup:
-    /// 1. The provided path has no parent directory in the tarball
-    /// 2. The provided parent directory can't be parsed as a [`u32`]
-    /// 3. The provided parent directory isn't in the manifest
-    /// 4. The provided path has no file name component
-    pub fn real_path(&self, path: &Path) -> Option<PathBuf> {
-        let parent_id = path.parent()?.to_str()?.parse::<u32>().ok()?;
-        let real_parent = self.manifest.get(&parent_id)?.clone();
+    let path = match entry.path() {
+        Ok(path) => path.into_owned(),
+        Err(_) => {
+            let path_string = String::from_utf8_lossy(&entry.path_bytes()).into_owned();
+            return Err(Error::NotUTF8 {
+                which: PathBuf::from(path_string),
+            });
+        }
+    };
 
-        path.file_name().map(|f| real_parent.join(f))
-    }
+    let mut contents = Vec::new();
+    entry
+        .read_to_end(&mut contents)
+        .expect("read on in-memory archive data is infallible");
+
+    Ok((path, contents))
 }
