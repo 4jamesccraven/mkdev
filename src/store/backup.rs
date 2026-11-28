@@ -46,7 +46,7 @@
 use super::RecipeStore;
 
 use crate::error::{Context, Error};
-use crate::fs;
+use crate::{fs, warning};
 
 use std::collections::{HashMap, HashSet};
 use std::io::Read;
@@ -107,62 +107,11 @@ impl RecipeStore {
         let paths: Vec<_> = self
             .pick_all()
             .paths()
-            .filter_map(|p| {
-                let parent = p.parent()?;
-                (selected.contains(parent)).then_some(p)
-            })
+            .filter_map(|p| selected.contains(p.parent()?).then_some(p))
             .collect();
 
         let backup = StoreBackup::from_paths(&paths);
-        self.tar_backup_with_progress(backup, on_progress)
-    }
-
-    /// Creates backup archive data from a [`StoreBackup`]. The provided callback runs as each
-    /// recipe is added to the archive, reporting the number of paths being backed up (i.e., the
-    /// total) and the path that was just backed up.
-    ///
-    /// Returns the bytes of a tar archive.
-    ///
-    /// Returns an [`Err`] if one of the files in the backup cannot be read.
-    fn tar_backup_with_progress(
-        &self,
-        backup: StoreBackup,
-        on_progress: impl Fn(usize, &Path),
-    ) -> Result<Vec<u8>, Error> {
-        let mut archive = tar::Builder::new(Vec::new());
-
-        // Serialise the manifest for the pseudo-parents as json, and write that data into the
-        // tarball.
-        let backup_manifest = backup.to_manifest_json()?;
-        let mut header = tar::Header::new_gnu();
-        header.set_size(backup_manifest.len() as u64);
-        header.set_mode(0o644);
-        archive
-            .append_data(&mut header, MANIFEST_FILE, backup_manifest.as_bytes())
-            .expect("Write on `Vec<u8>` is infallible");
-
-        let backup_len = backup.paths.len();
-        for entry in backup.paths.iter() {
-            let real_path = backup
-                .real_path(entry)
-                .expect("this can only happen with a corrupt backup");
-
-            archive
-                .append_path_with_name(&real_path, entry)
-                .inspect_err(|e| eprintln!("{e}"))
-                .map_err(|_| Error::FsDenied {
-                    which: real_path,
-                    context: Context::Backup,
-                })?;
-
-            on_progress(backup_len, entry);
-        }
-
-        let tar_bytes = archive
-            .into_inner()
-            .expect("Write on `Vec<u8>` is infallible");
-
-        Ok(tar_bytes)
+        backup.into_tar(on_progress)
     }
 
     // ---------------------------------------------------
@@ -233,7 +182,7 @@ impl RecipeStore {
             });
         };
 
-        let real_paths = StoreBackup {
+        let real_paths = StoreBackupOld {
             manifest,
             paths: pseudo_paths,
         }
@@ -285,60 +234,128 @@ impl RecipeStore {
     }
 }
 
-/// A tar friendly representation of one or more store indices.
 #[derive(Debug)]
 struct StoreBackup {
-    /// Maps index placeholders to their absolute path.
     pub manifest: HashMap<u32, PathBuf>,
-    /// Pseudo-absolute paths to recipes.
-    pub paths: Vec<PathBuf>,
+    pub entries: Vec<BackupEntry>,
 }
 
 impl StoreBackup {
-    /// Builds the backup's structure based on real paths on the fs.
+    fn from_tar(bytes: &[u8], on_progress: impl Fn(usize, &Path)) -> Result<Self, Error> {
+        todo!()
+    }
+
+    /// Create a backup representation from a list of paths.
     ///
-    /// This should not be used with paths that aren't absolute.
-    pub fn from_paths(paths: &[&Path]) -> Self {
+    /// These paths should correspond to ones that actually exist on the file system, and they must
+    /// have at least one parent to avoid unspecified behaviour. The paths **should** be absolute by
+    /// convention, but this is not enforced here for simplicity.
+    ///
+    /// Paths without parents get mapped to ID zero. The handling of such entries is unspecified,
+    /// and will lead to confusing or undesired behaviour.
+    fn from_paths(paths: &[impl AsRef<Path>]) -> Self {
         let mut dir_manifest: HashMap<PathBuf, u32> = HashMap::new();
-        let mut out_paths = Vec::new();
+        let mut entries = Vec::new();
         let mut curr_idx = 1u32;
 
-        for &path in paths {
+        for path in paths.iter().map(AsRef::as_ref) {
             let dir = path
                 .parent()
                 .map(PathBuf::from)
-                .unwrap_or(PathBuf::from("0"));
+                .unwrap_or_else(|| PathBuf::from("0"));
 
             if !dir_manifest.contains_key(&dir) {
                 dir_manifest.insert(dir.clone(), curr_idx);
                 curr_idx += 1;
             }
 
-            let manifest_parent = PathBuf::from(format!("{}", dir_manifest[&dir]));
-            out_paths.push(
-                manifest_parent.join(
-                    path.file_name()
-                        .expect("Attempted to write recipe file with no name"),
-                ),
-            );
+            let index = dir_manifest[&dir];
+            let Some(name) = path.file_name().map(Into::into) else {
+                warning!("skipping empty path");
+                continue;
+            };
+            let source = path.to_path_buf();
+
+            let entry = BackupEntry {
+                index,
+                name,
+                source,
+            };
+
+            entries.push(entry);
         }
 
-        let out_manifest = dir_manifest.into_iter().map(|(k, v)| (v, k)).collect();
+        let manifest = dir_manifest.into_iter().map(|(k, v)| (v, k)).collect();
 
-        Self {
-            manifest: out_manifest,
-            paths: out_paths,
-        }
+        Self { manifest, entries }
     }
 
     /// Serialise the manifest to json.
-    pub fn to_manifest_json(&self) -> Result<String, Error> {
-        serde_json::to_string(&self.manifest).map_err(|e| Error::Serialisation {
+    fn to_manifest_json(&self) -> Result<Vec<u8>, Error> {
+        serde_json::to_vec(&self.manifest).map_err(|e| Error::Serialisation {
             cause: e.to_string(),
             context: Context::Backup,
         })
     }
 
+    /// Converts the backup into a tar file returned as bytes.
+    ///
+    /// Returns an error if any of the backup source files cannot be read.
+    fn into_tar(self, on_progress: impl Fn(usize, &Path)) -> Result<Vec<u8>, Error> {
+        let mut archive = tar::Builder::new(Vec::new());
+
+        // Serialise the manifest for the pseudo-parents as json, and write that data into the
+        // tarball.
+        let backup_manifest = self.to_manifest_json()?;
+        let mut header = tar::Header::new_gnu();
+        header.set_size(backup_manifest.len() as u64);
+        header.set_mode(0o644);
+        header.set_cksum();
+        archive
+            .append_data(&mut header, MANIFEST_FILE, backup_manifest.as_slice())
+            .expect("Write on `Vec<u8>` is infallible");
+
+        // Append each file to the tarball.
+        let backup_len = self.entries.len();
+        for entry in self.entries {
+            let tar_path = PathBuf::from(entry.index.to_string()).join(&entry.name);
+
+            archive
+                .append_path_with_name(&entry.source, &tar_path)
+                .inspect_err(|e| eprintln!("{e}"))
+                .map_err(|_| Error::FsDenied {
+                    which: entry.source.clone(),
+                    context: Context::Backup,
+                })?;
+
+            on_progress(backup_len, &entry.source);
+        }
+
+        let tar_bytes = archive
+            .into_inner()
+            .expect("Write on `Vec<u8>` is infallible");
+
+        Ok(tar_bytes)
+    }
+}
+
+#[derive(Debug)]
+struct BackupEntry {
+    pub index: u32,
+    pub name: PathBuf,
+    pub source: PathBuf,
+}
+
+/// A tar friendly representation of one or more store indices.
+#[derive(Debug)]
+struct StoreBackupOld {
+    /// Maps index placeholders to their absolute path.
+    pub manifest: HashMap<u32, PathBuf>,
+    /// Pseudo-absolute paths to recipes.
+    pub paths: Vec<PathBuf>,
+}
+
+impl StoreBackupOld {
     /// Unpack the backup into a list of real paths.
     pub fn to_real_paths(&self) -> Option<Vec<PathBuf>> {
         self.paths.iter().map(|p| self.real_path(p)).collect()
