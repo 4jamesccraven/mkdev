@@ -235,25 +235,36 @@ impl RecipeStore {
 }
 
 #[derive(Debug)]
-struct StoreBackup {
+pub struct StoreBackup {
     pub manifest: HashMap<u32, PathBuf>,
     pub entries: Vec<BackupEntry>,
 }
 
 impl StoreBackup {
-    fn from_tar(bytes: &[u8], on_progress: impl Fn(usize, &Path)) -> Result<Self, Error> {
+    pub fn from_tar(bytes: &[u8], on_progress: impl Fn(usize, &Path)) -> Result<Self, Error> {
         todo!()
     }
 
     /// Create a backup representation from a list of paths.
     ///
+    /// ## Input Paths
     /// These paths should correspond to ones that actually exist on the file system, and they must
     /// have at least one parent to avoid unspecified behaviour. The paths **should** be absolute by
     /// convention, but this is not enforced here for simplicity.
     ///
     /// Paths without parents get mapped to ID zero. The handling of such entries is unspecified,
     /// and will lead to confusing or undesired behaviour.
-    fn from_paths(paths: &[impl AsRef<Path>]) -> Self {
+    ///
+    /// ## Output
+    /// The entries created in this method do **not** read the contents of the source.
+    /// ```
+    /// use mkdev::store::StoreBackup;
+    /// // These files are never read, only used to calculate what _should_ be read.
+    /// let backup = StoreBackup::from_paths(&["/etc/a.toml", "/etc/b.toml"]);
+    ///
+    /// assert!(backup.entries.iter().all(|e| e.contents.is_empty()));
+    /// ```
+    pub fn from_paths(paths: &[impl AsRef<Path>]) -> Self {
         let mut dir_manifest: HashMap<PathBuf, u32> = HashMap::new();
         let mut entries = Vec::new();
         let mut curr_idx = 1u32;
@@ -280,6 +291,7 @@ impl StoreBackup {
                 index,
                 name,
                 source,
+                contents: Vec::new(),
             };
 
             entries.push(entry);
@@ -288,6 +300,15 @@ impl StoreBackup {
         let manifest = dir_manifest.into_iter().map(|(k, v)| (v, k)).collect();
 
         Self { manifest, entries }
+    }
+
+    /// Reads the source of all entries, ensuring that their contents are loaded into memory.
+    pub fn read_entries(&mut self) -> Result<(), Error> {
+        self.entries.iter_mut().try_for_each(|e| {
+            let contents = fs::read(&e.source, Context::Backup)?;
+            e.contents = contents;
+            Ok(())
+        })
     }
 
     /// Serialise the manifest to json.
@@ -301,7 +322,7 @@ impl StoreBackup {
     /// Converts the backup into a tar file returned as bytes.
     ///
     /// Returns an error if any of the backup source files cannot be read.
-    fn into_tar(self, on_progress: impl Fn(usize, &Path)) -> Result<Vec<u8>, Error> {
+    pub fn into_tar(self, on_progress: impl Fn(usize, &Path)) -> Result<Vec<u8>, Error> {
         let mut archive = tar::Builder::new(Vec::new());
 
         // Serialise the manifest for the pseudo-parents as json, and write that data into the
@@ -340,10 +361,16 @@ impl StoreBackup {
 }
 
 #[derive(Debug)]
-struct BackupEntry {
+pub struct BackupEntry {
+    /// The numerical parent ID used in the pseudo path.
     pub index: u32,
+    /// The base name of the pseudo path.
     pub name: PathBuf,
+    /// The real path to the source file.
     pub source: PathBuf,
+    /// The contents of the file.
+    /// NOTE: This may be empty, particularly during export.
+    pub contents: Vec<u8>,
 }
 
 /// A tar friendly representation of one or more store indices.
