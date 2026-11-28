@@ -43,4 +43,5 @@ mod pick_results;
 #[expect(unused, reason = "docs only")]
 use crate::recipe::Recipe;
 
+pub use backup::StoreBackup;
 pub use model::RecipeStore;

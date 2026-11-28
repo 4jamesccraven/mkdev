@@ -19,6 +19,7 @@ use super::*;
 
 use crate::cli::style::mkdev_pb_style;
 use crate::gz;
+use crate::store::StoreBackup;
 use crate::{error::Context, fs};
 
 use std::path::PathBuf;
@@ -31,8 +32,12 @@ pub struct Import {
     #[arg(short, long)]
     pub input: PathBuf,
 
-    /// Display a progress bar (useful for large backups).
+    /// Verify the integrity of the provided backup.
     #[arg(short, long)]
+    pub validate: bool,
+
+    /// Display a progress bar (useful for large backups).
+    #[arg(short, long, conflicts_with = "validate")]
     pub progress: bool,
 
     /// Print verbose information.
@@ -49,6 +54,29 @@ impl MkdevCommand for Import {
 pub fn import_command(args: Import, mut store: RecipeStore) -> Result<(), Error> {
     let gz_bytes = fs::read(&args.input, Context::Backup)?;
     let tar_bytes = gz::decode_bytes(&gz_bytes)?;
+
+    if args.validate {
+        match StoreBackup::from_tar(&tar_bytes) {
+            Ok(b) if args.verbose => {
+                eprintln!("{}: Ok", args.input.display());
+                eprintln!("INFO:");
+                eprintln!("MANIFEST: {:#?}", b.manifest);
+                eprintln!("ENTRIES:");
+                for entry in b.entries {
+                    eprintln!(
+                        "({}) {} -> {}",
+                        entry.index,
+                        entry.name.display(),
+                        entry.source.display()
+                    );
+                }
+            }
+            Ok(_) => eprintln!("{}: Ok", args.input.display()),
+            Err(e) => eprintln!("{}: Err\n{}", args.input.display(), e),
+        }
+
+        return Ok(());
+    }
 
     if args.progress {
         let bar = indicatif::ProgressBar::no_length()
