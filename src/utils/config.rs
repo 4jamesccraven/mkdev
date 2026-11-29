@@ -16,7 +16,7 @@
 
 //! mkdev's user configuration file.
 use crate::cli::Cli;
-use crate::error::{Context, Error};
+use crate::error::{Error, ErrorContext};
 use crate::fs;
 use crate::presentation::FormatConfig;
 use crate::recipe::RecipeStore;
@@ -133,10 +133,10 @@ impl Config {
 
         let path = path.as_ref();
         if path.is_file() {
-            let contents = fs::read_to_string(path, Context::Config)?;
+            let contents = fs::read_to_string(path, ErrorContext::Config)?;
             let config = toml::from_str(&contents).map_err(|e| Error::Deserialisation {
                 cause: e.to_string(),
-                context: Context::Config,
+                context: ErrorContext::Config,
             })?;
             CONFIG
                 .set(config)
@@ -145,7 +145,7 @@ impl Config {
         }
 
         let default = Self::default();
-        fs::write(path, default.to_toml()?, Context::Config)?;
+        fs::write(path, default.to_toml()?, ErrorContext::Config)?;
 
         CONFIG
             .set(default)
@@ -159,7 +159,7 @@ impl Config {
     pub fn to_toml(&self) -> Result<String, Error> {
         toml::to_string(&self).map_err(|e| Error::Serialisation {
             cause: e.to_string(),
-            context: Context::Config,
+            context: ErrorContext::Config,
         })
     }
 

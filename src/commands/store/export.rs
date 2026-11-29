@@ -19,7 +19,7 @@ use super::*;
 
 use crate::cli::completion::index_completer;
 use crate::cli::style::mkdev_pb_style;
-use crate::error::{Context, Subject};
+use crate::error::{ErrorContext, Subject};
 use crate::fs;
 use crate::gz;
 
@@ -98,7 +98,7 @@ pub fn export_command(args: Export, store: RecipeStore) -> Result<(), Error> {
         HumanBytes(compressed.len() as u64)
     );
 
-    fs::write(output, compressed, Context::Backup)?;
+    fs::write(output, compressed, ErrorContext::Backup)?;
 
     Ok(())
 }

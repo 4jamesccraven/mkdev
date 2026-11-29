@@ -17,7 +17,7 @@
 //! Functions for instantiating recipes in the local environment.
 use super::RecipeItem;
 
-use crate::error::{Context, Error};
+use crate::error::{Error, ErrorContext};
 use crate::fs;
 
 use std::path::PathBuf;
@@ -30,7 +30,7 @@ pub fn instantiate_contents(contents: &[RecipeItem], opts: &InstantiateOpts) -> 
     contents.iter().try_for_each(|content| {
         let dest = opts.root_dir.join(content.as_path());
         if let Some(parent) = &dest.parent() {
-            fs::create_dir_all(parent, Context::Evoke)?;
+            fs::create_dir_all(parent, ErrorContext::Evoke)?;
         }
 
         if opts.verbose {
@@ -45,10 +45,10 @@ pub fn instantiate_contents(contents: &[RecipeItem], opts: &InstantiateOpts) -> 
                     OnConflict::Guard if dest.is_file() => Err(Error::DestructiveAction {
                         name: dest.to_string_lossy().into(),
                     }),
-                    _ => fs::write(&dest, &file.content, Context::Evoke),
+                    _ => fs::write(&dest, &file.content, ErrorContext::Evoke),
                 }
             }
-            RecipeItem::Directory(_) => fs::create_dir_all(&dest, Context::Evoke),
+            RecipeItem::Directory(_) => fs::create_dir_all(&dest, ErrorContext::Evoke),
         }
     })
 }

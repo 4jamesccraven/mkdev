@@ -17,7 +17,7 @@
 //! Backwards compatibility layer for older recipe versions.
 use super::{Language, Recipe, RecipeItem, content::File};
 
-use crate::error::{Context, Error};
+use crate::error::{Error, ErrorContext};
 
 #[expect(unused, reason = "docs only")]
 use crate::store::RecipeStore;
@@ -66,7 +66,7 @@ pub fn deserialise_declarative_recipe(value: &str) -> Result<(Recipe, RecipeKind
         .map(RecipeVersions::into_modern)
         .map_err(|e| Error::Deserialisation {
             cause: e.to_string(),
-            context: Context::Gather,
+            context: ErrorContext::Gather,
         })
 }
 /// Untagged helper enum to transparently deserialise [`RecipeKind::SerdeDeclarative`] versions.

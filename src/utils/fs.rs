@@ -18,7 +18,7 @@
 //!
 //! Each wrapped function takes additional context about what mkdev was doing when the error
 //! occurred, and returns a mkdev [`Error`] instead of its normal [`std::io`] one.
-use crate::error::{Context, Error};
+use crate::error::{Error, ErrorContext};
 
 use std::fs;
 use std::io::ErrorKind;
@@ -30,7 +30,7 @@ use rust_i18n::t;
 ///
 /// Handles permission and storage errors only. The caller must ensure parents exist to prevent a
 /// panic.
-pub fn write<P, C>(path: P, contents: C, ctx: Context) -> Result<(), Error>
+pub fn write<P, C>(path: P, contents: C, ctx: ErrorContext) -> Result<(), Error>
 where
     P: AsRef<Path> + Into<PathBuf>,
     C: AsRef<[u8]>,
@@ -60,7 +60,7 @@ where
 ///
 /// Treats all errors as permission errors (because it is the only kind that should be able to
 /// arise).
-pub fn file_create<P>(path: P, ctx: Context) -> Result<fs::File, Error>
+pub fn file_create<P>(path: P, ctx: ErrorContext) -> Result<fs::File, Error>
 where
     P: AsRef<Path> + Into<PathBuf>,
 {
@@ -73,7 +73,7 @@ where
 /// See [`std::fs::create_dir_all`].
 ///
 /// Handles permission errors. Panics if the path is malformed (e.g., contains file components).
-pub fn create_dir_all<P>(path: P, ctx: Context) -> Result<(), Error>
+pub fn create_dir_all<P>(path: P, ctx: ErrorContext) -> Result<(), Error>
 where
     P: AsRef<Path> + Into<PathBuf>,
 {
@@ -86,7 +86,7 @@ where
 /// See [`std::fs::read`].
 ///
 /// Handles permission errors. The caller must ensure parents exist to prevent a panic.
-pub fn read<P>(path: P, ctx: Context) -> Result<Vec<u8>, Error>
+pub fn read<P>(path: P, ctx: ErrorContext) -> Result<Vec<u8>, Error>
 where
     P: AsRef<Path>,
 {
@@ -103,7 +103,7 @@ where
 ///
 /// Handles permission errors and UTF-8 errors only. The caller must ensure parents exist to
 /// prevent a panic.
-pub fn read_to_string<P>(path: P, ctx: Context) -> Result<String, Error>
+pub fn read_to_string<P>(path: P, ctx: ErrorContext) -> Result<String, Error>
 where
     P: AsRef<Path>,
 {
@@ -122,7 +122,7 @@ where
 /// See [`std::fs::read_dir`].
 ///
 /// Converts any error to a generic [`Error::FsDenied`].
-pub fn read_dir<P>(path: P, ctx: Context) -> Result<fs::ReadDir, Error>
+pub fn read_dir<P>(path: P, ctx: ErrorContext) -> Result<fs::ReadDir, Error>
 where
     P: AsRef<Path>,
 {
@@ -133,7 +133,7 @@ where
 }
 
 /// See [`std::fs::remove_file`].
-pub fn remove_file<P>(path: P, ctx: Context) -> Result<(), Error>
+pub fn remove_file<P>(path: P, ctx: ErrorContext) -> Result<(), Error>
 where
     P: AsRef<Path> + Into<PathBuf>,
 {
@@ -154,7 +154,7 @@ pub fn current_dir() -> Result<PathBuf, Error> {
         ErrorKind::NotFound => crate::die!("{}", t!("errors.no_cwd")),
         ErrorKind::PermissionDenied => Error::FsDenied {
             which: ".".into(),
-            context: Context::Imprint,
+            context: ErrorContext::Imprint,
         },
         _ => crate::borked!(e),
     })

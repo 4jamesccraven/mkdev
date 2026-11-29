@@ -45,7 +45,7 @@
 //! ```
 use super::RecipeStore;
 
-use crate::error::{Context, Error};
+use crate::error::{Error, ErrorContext};
 use crate::{fs, warning};
 
 use std::collections::{HashMap, HashSet};
@@ -99,7 +99,7 @@ impl RecipeStore {
                     "attempted to serialise non-existent store indices: {}",
                     false_indices
                 ),
-                context: Context::Backup,
+                context: ErrorContext::Backup,
             });
         }
 
@@ -167,7 +167,7 @@ impl StoreBackup {
                 manifest = Some(serde_json::from_slice(&contents).map_err(|e| {
                     Error::Deserialisation {
                         cause: e.to_string(),
-                        context: Context::Backup,
+                        context: ErrorContext::Backup,
                     }
                 })?);
             } else {
@@ -177,7 +177,7 @@ impl StoreBackup {
 
         let manifest = manifest.ok_or_else(|| Error::Deserialisation {
             cause: format!("no '{MANIFEST_FILE}' in archive"),
-            context: Context::Backup,
+            context: ErrorContext::Backup,
         })?;
 
         let entries = pending_entries
@@ -248,7 +248,7 @@ impl StoreBackup {
     /// Reads the source of all entries, ensuring that their contents are loaded into memory.
     pub fn read_entries(&mut self) -> Result<(), Error> {
         self.entries.iter_mut().try_for_each(|e| {
-            e.contents = fs::read(&e.source, Context::Backup)?;
+            e.contents = fs::read(&e.source, ErrorContext::Backup)?;
             Ok(())
         })
     }
@@ -257,7 +257,7 @@ impl StoreBackup {
     fn to_manifest_json(&self) -> Result<Vec<u8>, Error> {
         serde_json::to_vec(&self.manifest).map_err(|e| Error::Serialisation {
             cause: e.to_string(),
-            context: Context::Backup,
+            context: ErrorContext::Backup,
         })
     }
 
@@ -280,10 +280,10 @@ impl StoreBackup {
             }
 
             // Ensure the index exists.
-            fs::create_dir_all(index, Context::Backup)?;
+            fs::create_dir_all(index, ErrorContext::Backup)?;
 
             // Write the recipe.
-            fs::write(dest, content, Context::Backup)?;
+            fs::write(dest, content, ErrorContext::Backup)?;
 
             on_progress(target_len, dest);
         }
@@ -319,7 +319,7 @@ impl StoreBackup {
                 .inspect_err(|e| eprintln!("{e}"))
                 .map_err(|_| Error::FsDenied {
                     which: entry.source.clone(),
-                    context: Context::Backup,
+                    context: ErrorContext::Backup,
                 })?;
 
             on_progress(backup_len, &entry.source);
@@ -358,7 +358,7 @@ impl BackupEntry {
                     "attempt to write orphaned recipe '{}'",
                     pseudo_path.display()
                 ),
-                context: Context::Backup,
+                context: ErrorContext::Backup,
             });
         };
 
@@ -367,7 +367,7 @@ impl BackupEntry {
             .parse::<u32>()
             .map_err(|e| Error::Deserialisation {
                 cause: format!("could not parse parent index: {e}"),
-                context: Context::Backup,
+                context: ErrorContext::Backup,
             })?;
 
         let name =
@@ -376,14 +376,14 @@ impl BackupEntry {
                 .map(PathBuf::from)
                 .ok_or_else(|| Error::Deserialisation {
                     cause: "entry has no file name".to_string(),
-                    context: Context::Backup,
+                    context: ErrorContext::Backup,
                 })?;
 
         let source = manifest
             .get(&index)
             .ok_or_else(|| Error::Deserialisation {
                 cause: format!("no parent in manifest for id {index}"),
-                context: Context::Backup,
+                context: ErrorContext::Backup,
             })?
             .join(&name);
 
@@ -405,7 +405,7 @@ where
 {
     let mut entry = entry.map_err(|e| Error::Deserialisation {
         cause: format!("entry: {e}"),
-        context: Context::Backup,
+        context: ErrorContext::Backup,
     })?;
 
     let path = match entry.path() {

@@ -87,11 +87,17 @@ pub enum Error {
     // ------------------------------------------------------------
     /// The value failed to serialise.
     #[error("{}\n{}", t!("errors.serialise", context => .context), .cause)]
-    Serialisation { cause: String, context: Context },
+    Serialisation {
+        cause: String,
+        context: ErrorContext,
+    },
 
     /// The value failed to deserialise.
     #[error("{}\n{}", t!("errors.deserialise", context => .context), .cause)]
-    Deserialisation { cause: String, context: Context },
+    Deserialisation {
+        cause: String,
+        context: ErrorContext,
+    },
 
     // ------------------------------------------------------------
     //  Compression
@@ -130,7 +136,10 @@ pub enum Error {
     // ------------------------------------------------------------
     /// The filesystem operation lacked the necessary privileges to complete.
     #[error("{}", t!("errors.fs_denied", which => .which.display(), context => .context))]
-    FsDenied { which: PathBuf, context: Context },
+    FsDenied {
+        which: PathBuf,
+        context: ErrorContext,
+    },
 
     /// The file's contents were not UTF-8 encoded.
     #[error("{}", t!("errors.not_utf8", file => .which.display()))]
@@ -158,7 +167,7 @@ impl From<inquire::error::InquireError> for Error {
 
 /// A context for more generic error types.
 #[derive(Clone, Copy, Debug)]
-pub enum Context {
+pub enum ErrorContext {
     /// while importing or exporting a backup
     Backup,
     /// While loading the config
@@ -177,21 +186,21 @@ pub enum Context {
     Tempfile,
 }
 
-impl std::fmt::Display for Context {
+impl std::fmt::Display for ErrorContext {
     #[rustfmt::skip]
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         write!(
             f,
             "{}",
             match self {
-                Context::Backup   => t!("contexts.backup"),
-                Context::Config   => t!("contexts.config"),
-                Context::Delete   => t!("contexts.delete"),
-                Context::Evoke    => t!("contexts.evoke"),
-                Context::Gather   => t!("contexts.gather"),
-                Context::Imprint  => t!("contexts.imprint"),
-                Context::Man      => t!("contexts.man"),
-                Context::Tempfile => t!("contexts.tempfile"),
+                ErrorContext::Backup   => t!("contexts.backup"),
+                ErrorContext::Config   => t!("contexts.config"),
+                ErrorContext::Delete   => t!("contexts.delete"),
+                ErrorContext::Evoke    => t!("contexts.evoke"),
+                ErrorContext::Gather   => t!("contexts.gather"),
+                ErrorContext::Imprint  => t!("contexts.imprint"),
+                ErrorContext::Man      => t!("contexts.man"),
+                ErrorContext::Tempfile => t!("contexts.tempfile"),
             }
         )
     }

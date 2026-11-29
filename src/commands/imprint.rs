@@ -21,7 +21,7 @@
 //! saved to the recipe directory.
 use super::MkdevCommand;
 
-use crate::error::{Context, Error};
+use crate::error::{Error, ErrorContext};
 use crate::recipe::capture::{CaptureOpts, capture_contents_with};
 use crate::recipe::{Recipe, RecipeStore};
 use crate::ui::{self, confirm_recipe_overwrite};
@@ -162,5 +162,5 @@ fn write_to_nix(path: PathBuf, recipe: Recipe) -> Result<(), Error> {
     let recipe_as_nix = ser_nix::to_string(&recipe)
         .expect("ser_nix's serialisation is infallible with non-path types.");
 
-    fs::write(path, recipe_as_nix, Context::Imprint)
+    fs::write(path, recipe_as_nix, ErrorContext::Imprint)
 }

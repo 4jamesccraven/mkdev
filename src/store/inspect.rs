@@ -20,7 +20,7 @@
 //! about a user's recipes.
 use super::RecipeStore;
 
-use crate::error::{Context, Error};
+use crate::error::{Error, ErrorContext};
 use crate::fs;
 use crate::recipe::{Language, RecipeId, RecipeItem, RecipeKind, version};
 
@@ -53,7 +53,7 @@ impl RecipeStore {
         let id = self.pick_raw(&recipe_id.into())?;
         let store_path = self.manifest[id].store_path.as_path();
 
-        fs::read_to_string(store_path, Context::Gather)
+        fs::read_to_string(store_path, ErrorContext::Gather)
     }
 
     /// Reads the source file for the recipe as bytes.
@@ -66,7 +66,7 @@ impl RecipeStore {
         let id = self.pick_raw(&recipe_id.into())?;
         let store_path = self.manifest[id].store_path.as_path();
 
-        fs::read(store_path, Context::Gather)
+        fs::read(store_path, ErrorContext::Gather)
     }
 
     // ------------------------------------------------------------

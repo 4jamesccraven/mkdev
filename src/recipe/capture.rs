@@ -15,7 +15,7 @@
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 //! Functions for capturing recipes from the local environment.
-use crate::error::{Context, Error};
+use crate::error::{Error, ErrorContext};
 use crate::fs;
 use crate::recipe::RecipeItem;
 use crate::warning;
@@ -62,7 +62,7 @@ pub fn capture_contents_with(opts: CaptureOpts) -> Result<Vec<RecipeItem>, Error
                 data if data.is_dir() => Some(Ok(RecipeItem::dir(path))),
                 // This line will need to break if we can't read the contents of path to a string
                 data if data.is_file() => {
-                    let try_init = fs::read_to_string(root.join(&path), Context::Imprint)
+                    let try_init = fs::read_to_string(root.join(&path), ErrorContext::Imprint)
                         .map(|content| RecipeItem::file(path.clone(), content));
 
                     match try_init {

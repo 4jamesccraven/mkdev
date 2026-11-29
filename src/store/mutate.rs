@@ -17,7 +17,7 @@
 //! Functions that mutate the store's state.
 use super::model::{ManifestEntry, RecipeStore};
 
-use crate::error::{Context, Error};
+use crate::error::{Error, ErrorContext};
 use crate::fs;
 use crate::recipe::{Recipe, RecipeId, RecipeKind};
 
@@ -46,7 +46,7 @@ impl RecipeStore {
         // Ensure that the intended directory exists. Unless it's the default index, which is
         // verified once at init time.
         if dir.as_ref() != self.default_dir {
-            fs::create_dir_all(dir.as_ref(), Context::Imprint)?;
+            fs::create_dir_all(dir.as_ref(), ErrorContext::Imprint)?;
         }
 
         // Calculate the store path.
@@ -56,7 +56,7 @@ impl RecipeStore {
         // Serialise the recipe and store it on disk.
         let contents = toml::to_string_pretty(&recipe)
             .expect("Recipes are generated at runtime in a toml-serialisable way.");
-        fs::write(&store_path, contents, Context::Imprint)?;
+        fs::write(&store_path, contents, ErrorContext::Imprint)?;
 
         // Add to manifest.
         let recipe_key = recipe.as_id();
@@ -102,7 +102,7 @@ impl RecipeStore {
             // permissions. The former is indicative of some kind of larger corruption.
             Error::FsDenied {
                 which: store_path.to_path_buf(),
-                context: Context::Imprint,
+                context: ErrorContext::Imprint,
             }
         })?;
 
@@ -126,7 +126,7 @@ impl RecipeStore {
         let entry_path = self.manifest[&query].store_path.clone();
 
         // Delete the corresponding store path.
-        fs::remove_file(&entry_path, Context::Delete)?;
+        fs::remove_file(&entry_path, ErrorContext::Delete)?;
 
         // Remove from the manifest.
         self.manifest
@@ -167,7 +167,7 @@ impl RecipeStore {
 
         // If there was a different starting file, we remove it.
         if cleanup {
-            fs::remove_file(&current_store_path, Context::Imprint)?;
+            fs::remove_file(&current_store_path, ErrorContext::Imprint)?;
             // If the paths were different, so was the ID. The stale ID must be removed.
             _ = self
                 .manifest

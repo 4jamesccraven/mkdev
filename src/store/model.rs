@@ -16,7 +16,7 @@
 
 //! [`RecipeStore`] initialisation and helper functions.
 use crate::config::Config;
-use crate::error::{Context, Error};
+use crate::error::{Error, ErrorContext};
 use crate::fs;
 use crate::recipe::{Recipe, RecipeId, RecipeKind};
 use crate::warning;
@@ -132,10 +132,10 @@ impl RecipeStore {
 
         // Generally speaking the only way the entry can be invalid is because the directory itself
         // can't be read or becomes unavailable, so we just map it to a generic fs denied error.
-        let entries = fs::read_dir(&dir, Context::Gather)?.map(|e| {
+        let entries = fs::read_dir(&dir, ErrorContext::Gather)?.map(|e| {
             e.map_err(|_| Error::FsDenied {
                 which: dir.as_ref().to_owned(),
-                context: Context::Gather,
+                context: ErrorContext::Gather,
             })
         });
 
@@ -151,7 +151,7 @@ impl RecipeStore {
             #[expect(clippy::single_match, reason = "Future formats to be added")]
             match ext {
                 "toml" => {
-                    let payload = fs::read_to_string(&entry, Context::Gather)?;
+                    let payload = fs::read_to_string(&entry, ErrorContext::Gather)?;
 
                     match Recipe::from_toml(&payload) {
                         Ok((r, kind)) => {
@@ -181,7 +181,7 @@ impl RecipeStore {
     /// Returns the default index for new recipes.
     fn default_index() -> Result<PathBuf, Error> {
         let data_dir = Config::get().recipe_dir.clone();
-        fs::create_dir_all(&data_dir, Context::Gather)?;
+        fs::create_dir_all(&data_dir, ErrorContext::Gather)?;
 
         Ok(data_dir)
     }
