@@ -24,6 +24,7 @@ use std::path::{Path, PathBuf};
 
 use ignore::overrides::OverrideBuilder;
 use ignore::{Walk, WalkBuilder};
+use rust_i18n::t;
 
 /// Create a [`Vec`] of [`RecipeItem`] based on the contents of the provided path.
 ///
@@ -67,8 +68,7 @@ pub fn capture_contents_with(opts: CaptureOpts) -> Result<Vec<RecipeItem>, Error
 
                     match try_init {
                         Err(Error::NotUTF8 { .. }) => {
-                            // TODO: localise
-                            warning!("skipping non-UTF8 path '{}'", path.display());
+                            warning!("{}", t!("warnings.skip_non_utf8", path => path.display()));
                             None
                         }
                         result => Some(result),

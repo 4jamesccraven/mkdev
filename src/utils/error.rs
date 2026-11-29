@@ -83,6 +83,35 @@ pub enum Error {
     InteractiveCancelled,
 
     // ------------------------------------------------------------
+    //  Backup Archive Validation
+    // ------------------------------------------------------------
+    /// A backup archive has no manifest payload.
+    #[error(
+        "{}",
+        t!("errors.no_archive_manifest", manifest => crate::store::backup::MANIFEST_FILE)
+    )]
+    NoArchiveManifest,
+
+    /// A pseudo-path in a backup archive has no parent directory.
+    #[error("{}", t!("errors.orphaned_archive_member", path => .0.display()))]
+    OrphanedArchiveMember(PathBuf),
+
+    /// A pseudo-path in a backup archive has a parent index which does not correspond to any known
+    /// parent.
+    #[error(
+        "{}",
+        t!(
+            "errors.invalid_archive_index",
+            index => .parsed_index,
+            path => .pseudo_path.display()
+        )
+    )]
+    InvalidArchiveIndex {
+        parsed_index: u32,
+        pseudo_path: PathBuf,
+    },
+
+    // ------------------------------------------------------------
     //  (De)serialisation
     // ------------------------------------------------------------
     /// The value failed to serialise.
@@ -144,6 +173,16 @@ pub enum Error {
     /// The file's contents were not UTF-8 encoded.
     #[error("{}", t!("errors.not_utf8", file => .which.display()))]
     NotUTF8 { which: PathBuf },
+
+    /// The file's name was empty or `..`.
+    #[error("{}", t!("errors.no_file_name"))]
+    NoFileName,
+
+    // ------------------------------------------------------------
+    //  Miscellaneous
+    // ------------------------------------------------------------
+    #[error(transparent)]
+    ParseInt(#[from] std::num::ParseIntError),
 }
 
 impl From<ignore::Error> for Error {

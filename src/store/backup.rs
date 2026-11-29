@@ -52,7 +52,9 @@ use std::collections::{HashMap, HashSet};
 use std::io::Read;
 use std::path::{Path, PathBuf};
 
-const MANIFEST_FILE: &str = "mk::manifest.json";
+use rust_i18n::t;
+
+pub const MANIFEST_FILE: &str = "mk::manifest.json";
 
 impl RecipeStore {
     // ------------------------------------------------------------
@@ -87,19 +89,18 @@ impl RecipeStore {
             .partition(|&p| existing.contains(p));
 
         if !non_existent.is_empty() {
-            let false_indices = non_existent
+            let false_indices: Vec<_> = non_existent
                 .into_iter()
-                .map(|p| p.to_string_lossy())
-                .collect::<Vec<_>>()
-                .join(", ");
+                .map(|p| format!("{}", p.display()))
+                .collect();
 
-            return Err(Error::Serialisation {
-                // TODO: i18n
-                cause: format!(
-                    "attempted to serialise non-existent store indices: {}",
-                    false_indices
-                ),
-                context: ErrorContext::Backup,
+            // format!(
+            //     "attempted to serialise non-existent store indices: {}",
+            //     false_indices
+            // ),
+            return Err(Error::Invalid {
+                subject: t!("subject.index").into_owned(),
+                examples: Some(false_indices),
             });
         }
 
@@ -175,11 +176,7 @@ impl StoreBackup {
             }
         }
 
-        let manifest = manifest.ok_or_else(|| Error::Deserialisation {
-            cause: format!("no '{MANIFEST_FILE}' in archive"),
-            context: ErrorContext::Backup,
-        })?;
-
+        let manifest = manifest.ok_or(Error::NoArchiveManifest)?;
         let entries = pending_entries
             .into_iter()
             .map(|(path, contents)| BackupEntry::resolved_from(path, contents, &manifest))
@@ -225,7 +222,7 @@ impl StoreBackup {
 
             let index = dir_manifest[&dir];
             let Some(name) = path.file_name().map(Into::into) else {
-                warning!("skipping empty path");
+                warning!("{}", t!("errors.no_file_name"));
                 continue;
             };
             let source = path.to_path_buf();
@@ -353,39 +350,27 @@ impl BackupEntry {
         manifest: &HashMap<u32, PathBuf>,
     ) -> Result<Self, Error> {
         let Some(parent) = pseudo_path.parent() else {
-            return Err(Error::Deserialisation {
-                cause: format!(
-                    "attempt to write orphaned recipe '{}'",
-                    pseudo_path.display()
-                ),
-                context: ErrorContext::Backup,
-            });
+            return Err(Error::OrphanedArchiveMember(pseudo_path));
         };
 
-        let index = parent //.
+        let index: u32 = parent //.
             .to_string_lossy()
-            .parse::<u32>()
-            .map_err(|e| Error::Deserialisation {
-                cause: format!("could not parse parent index: {e}"),
-                context: ErrorContext::Backup,
-            })?;
+            .parse()?;
 
-        let name =
-            pseudo_path
-                .file_name()
-                .map(PathBuf::from)
-                .ok_or_else(|| Error::Deserialisation {
-                    cause: "entry has no file name".to_string(),
-                    context: ErrorContext::Backup,
-                })?;
+        let name = pseudo_path
+            .file_name()
+            .map(PathBuf::from)
+            .ok_or(Error::NoFileName)?;
 
-        let source = manifest
-            .get(&index)
-            .ok_or_else(|| Error::Deserialisation {
-                cause: format!("no parent in manifest for id {index}"),
-                context: ErrorContext::Backup,
-            })?
-            .join(&name);
+        let source = match manifest.get(&index) {
+            Some(parent) => parent.join(&name),
+            None => {
+                return Err(Error::InvalidArchiveIndex {
+                    parsed_index: index,
+                    pseudo_path,
+                });
+            }
+        };
 
         Ok(Self {
             index,
