@@ -21,6 +21,8 @@ use std::path::PathBuf;
 
 use rust_i18n::t;
 
+pub type MkdevResult<T> = Result<T, Error>;
+
 /// Monolithic error type for mkdev.
 #[derive(Debug, thiserror::Error)]
 pub enum Error {
