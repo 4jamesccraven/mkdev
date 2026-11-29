@@ -42,6 +42,15 @@ pub struct Config {
     /// Absent (evaluates to ~/.local/share/mkdev on Linux)
     #[serde(default = "RecipeStore::default_recipe_dir")]
     pub recipe_dir: PathBuf,
+    /// Directories that contain additional mkdev recipes. New recipes will not be written here, but
+    /// if manually added, mkdev can track existing ones. Directories should be specified from lowest
+    /// to highest precedence, as subsequent recipes will override previous ones, potentially
+    /// without warning.
+    ///
+    /// Default:
+    /// Empty
+    #[serde(default = "Vec::new")]
+    pub extra_dirs: Vec<PathBuf>,
     /// Whether multiselect prompts in interactive mode should allow for vim keybindings. Note that
     /// this can make filtering more difficult (because h, j, k, and l will be reserved).
     ///
@@ -204,12 +213,14 @@ fn default_vim() -> bool {
 impl Default for Config {
     fn default() -> Self {
         let recipe_dir = RecipeStore::default_recipe_dir();
+        let extra_dirs = Vec::new();
         let vim = default_vim();
         let subs = default_subs();
         let recipe_fmt = FormatConfig::default();
 
         Self {
             recipe_dir,
+            extra_dirs,
             vim,
             subs,
             recipe_fmt,
