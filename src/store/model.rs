@@ -57,10 +57,14 @@ impl RecipeStore {
     /// directory, if unspecified by the user, resolves to `$XDG_DATA_HOME/mkdev`.
     ///
     /// For detailed information on the default location, see: [`dirs::data_dir`]
-    //
-    // TODO: add more index locations, namely `/usr/share/mkdev`
     pub fn gather() -> Result<Self, Error> {
-        let (store, errs) = Self::gather_dirs(&[Self::default_index()?])?;
+        // Initialise here in case the store is not being used as part of the main program.
+        // This doesn't override an existing value, see [`Config::from_file`].
+        let config = Config::init()?;
+        let mut dirs = config.extra_dirs.clone();
+        dirs.push(Self::default_index()?);
+
+        let (store, errs) = Self::gather_dirs(&dirs)?;
 
         // Log warnings about paths that couldn't be indexed.
         errs.into_iter().for_each(|err| {
@@ -176,7 +180,7 @@ impl RecipeStore {
 
     /// Returns the default index for new recipes.
     fn default_index() -> Result<PathBuf, Error> {
-        let data_dir = Config::get()?.recipe_dir.clone();
+        let data_dir = Config::get().recipe_dir.clone();
         fs::create_dir_all(&data_dir, Context::Gather)?;
 
         Ok(data_dir)

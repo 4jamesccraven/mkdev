@@ -17,7 +17,6 @@
 //! Implementation of `mk alter`.
 use super::MkdevCommand;
 
-use crate::config::Config;
 use crate::error::Error;
 use crate::recipe::RecipeStore;
 use crate::ui::run_editor;
@@ -39,10 +38,6 @@ impl MkdevCommand for Alter {
 }
 
 pub fn alter_command(args: Alter, mut store: RecipeStore) -> Result<(), Error> {
-    // Ensure the config is loaded in memory before proceeding.
-    // TODO: see about getting `config.vim` here instead.
-    _ = Config::get()?;
-
     let original_recipe = store.pick_one(&args.recipe)?.recipe.clone();
     let original_is_external = store.is_external(&original_recipe.as_id()) == Some(true);
 

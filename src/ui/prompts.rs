@@ -75,7 +75,7 @@ pub fn select_recipes<D>(recipes: Vec<D>) -> InquireResult<Vec<D>>
 where
     D: Display,
 {
-    let vim = Config::get().unwrap().vim;
+    let vim = Config::get().vim;
 
     MultiSelect::new(&t!("menus.evoke.pick"), recipes)
         .with_help_message(&t!("menus.multiselect_help"))
@@ -86,7 +86,7 @@ where
 /// Have the user select one or more [`RecipeItem`]s.
 pub(super) fn select_contents(contents: Vec<RecipeItem>) -> InquireResult<Vec<RecipeItem>> {
     let formatter: MultiOptionFormatter<RecipeItem> = &multiselect_truncate_formatter;
-    let vim = Config::get().unwrap().vim;
+    let vim = Config::get().vim;
 
     MultiSelect::new(&t!("menus.imprint.filter_rec"), contents)
         .with_all_selected_by_default()

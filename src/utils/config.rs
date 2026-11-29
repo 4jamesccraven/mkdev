@@ -15,6 +15,7 @@
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 //! mkdev's user configuration file.
+use crate::cli::Cli;
 use crate::error::{Context, Error};
 use crate::fs;
 use crate::presentation::FormatConfig;
@@ -28,14 +29,11 @@ use std::sync::OnceLock;
 use confique::Config as Confique;
 use serde::{Deserialize, Serialize};
 
-// There should only ever be one instance of the config to prevent
-// multiple initialisations
+pub const MKDEV_CONFIG_VAR: &str = "MKDEV_CONFIG";
 static CONFIG: OnceLock<Config> = OnceLock::new();
-static CONFIG_PATH_OVERRIDE: OnceLock<PathBuf> = OnceLock::new();
 
 // These doc comments are used to generate the `mkdev-config(5)` man page. They must remain
 // formatted this way as they are parsed directly.
-
 #[derive(Confique, Serialize, Deserialize, Debug)]
 pub struct Config {
     /// Path to a directory which contains mkdev recipes. New recipes will be written here.
@@ -44,6 +42,15 @@ pub struct Config {
     /// Absent (evaluates to ~/.local/share/mkdev on Linux)
     #[serde(default = "RecipeStore::default_recipe_dir")]
     pub recipe_dir: PathBuf,
+    /// Directories that contain additional mkdev recipes. New recipes will not be written here, but
+    /// if manually added, mkdev can track existing ones. Directories should be specified from lowest
+    /// to highest precedence, as subsequent recipes will override previous ones, potentially
+    /// without warning.
+    ///
+    /// Default:
+    /// Empty
+    #[serde(default = "Vec::new")]
+    pub extra_dirs: Vec<PathBuf>,
     /// Whether multiselect prompts in interactive mode should allow for vim keybindings. Note that
     /// this can make filtering more difficult (because h, j, k, and l will be reserved).
     ///
@@ -72,78 +79,109 @@ pub struct Config {
 }
 
 impl Config {
-    /// Retrieves the user config.
+    /// Gets a reference to the global [`Config`] struct.
     ///
-    /// The config is cached on the first call.
-    pub fn get() -> Result<&'static Config, Error> {
-        if CONFIG.get().is_none() {
-            let config = Config::load()?;
-            CONFIG.set(config).unwrap_or_else(|_| unreachable!());
+    /// This method must **not** be called before one of the initialisers has been called (e.g.,
+    /// [`Config::init`] or [`Config::from_args`]). If it is, the main thread will exit with an
+    /// error code. See [`crate::borked`].
+    pub fn get() -> &'static Self {
+        match CONFIG.get() {
+            Some(cfg) => cfg,
+            None => crate::borked!("`Config::get` called before initialisation"),
+        }
+    }
+
+    /// Initialise the config using the the CLI. The path to the config is resolved in this order
+    /// (Highest to lowest precedence):
+    /// 1. The value of `--config` on the command
+    /// 2. The value of the environment variable `MKDEV_CONFIG`
+    /// 3. The default path (see [`Config::default_path`])
+    ///
+    /// ## Environment Variables
+    /// The environment variables are read into the `config` attribute of the [`Cli`] struct, so no
+    /// manual parsing happens in this method. It is CLAP that establishes the precedence of the
+    /// manually specified flag over the environment variable.
+    pub fn from_args(args: &Cli) -> Result<&'static Self, Error> {
+        let cfg_arg = args.config.as_deref();
+        Self::from_file(cfg_arg.map_or_else(Self::default_path, Path::to_path_buf))
+    }
+
+    /// Initialise the config from the resolved config path.
+    ///
+    /// The path is either the value of the environment variable `MKDEV_CONFIG` or the default path
+    /// (see [`Config::default_path`]).
+    pub fn init() -> Result<&'static Self, Error> {
+        let override_path = std::env::var(MKDEV_CONFIG_VAR).map(PathBuf::from).ok();
+        Self::from_file(override_path.unwrap_or_else(Self::default_path))
+    }
+
+    /// Reads the config from the given path, or, if it doesn't exist, provides the default values.
+    /// If the file did not exist, the defaults are written to the given path.
+    ///
+    /// If the config is already loaded, then the provided path is ignored.
+    ///
+    /// ## Errors
+    /// Errors are returned if the path exists but does not contain valid TOML, or if any IO-based
+    /// errors occur.
+    pub fn from_file<P>(path: P) -> Result<&'static Self, Error>
+    where
+        P: AsRef<Path>,
+    {
+        if let Some(config) = CONFIG.get() {
+            return Ok(config);
         }
 
+        let path = path.as_ref();
+        if path.is_file() {
+            let contents = fs::read_to_string(path, Context::Config)?;
+            let config = toml::from_str(&contents).map_err(|e| Error::Deserialisation {
+                cause: e.to_string(),
+                context: Context::Config,
+            })?;
+            CONFIG
+                .set(config)
+                .expect("CONFIG is guaranteed to not be set by prior check");
+            return Ok(CONFIG.get().unwrap());
+        }
+
+        let default = Self::default();
+        fs::write(path, default.to_toml()?, Context::Config)?;
+
+        CONFIG
+            .set(default)
+            .expect("CONFIG is guaranteed to not be set by prior check");
         Ok(CONFIG.get().unwrap())
     }
 
-    /// Override the default config path.
-    pub fn override_path(path: impl AsRef<Path>) {
-        CONFIG_PATH_OVERRIDE
-            .set(path.as_ref().to_path_buf())
-            .expect("double initialisation of config path override");
+    /// Serialise this [`Config`] to a TOML [`String`].
+    ///
+    /// This is a convenience method to avoid littering the codebase with calls to `map_err`.
+    pub fn to_toml(&self) -> Result<String, Error> {
+        toml::to_string(&self).map_err(|e| Error::Serialisation {
+            cause: e.to_string(),
+            context: Context::Config,
+        })
     }
 
     /// Serialise and print `self`.
     ///
-    /// Returns a [`Error::Serialisation`] if serialisation fails.
+    /// Returns an [`Error::Serialisation`] if serialisation fails.
     pub fn print(&self) -> Result<(), Error> {
-        let self_str = toml::to_string(&self).map_err(|e| Error::Serialisation {
-            cause: e.to_string(),
-            context: Context::Config,
-        })?;
-
+        let self_str = self.to_toml()?;
         println!("{self_str}");
         Ok(())
     }
 
-    /// Private api for loading the config if it is not already loaded.
-    ///
-    /// The file is read in from the default location (or the user-provided override), or a default
-    /// is provided.
-    fn load() -> Result<Config, Error> {
-        // The config file is overridden, or is default
-        let config_file = match CONFIG_PATH_OVERRIDE.get() {
-            Some(path) => path.clone(),
-            None => dirs::config_dir()
-                .expect("$HOME is not set; cannot determine config directory.")
-                .join("mkdev")
-                .join("config.toml"),
-        };
+    /// Gets the default config file path. Typically resolves to `$HOME/.config/mkdev/config.toml`.
+    pub fn default_path() -> PathBuf {
+        let cfg_dir = dirs::config_dir()
+            .expect("$XDG_CONFIG_HOME is not set; cannot determine config directory.");
 
-        // Ensure the parent directory exists
-        if let Some(dir) = config_file.parent()
-            && !dir.is_dir()
-        {
-            fs::create_dir_all(dir, Context::Config)?;
-        }
-
-        if !config_file.is_file() {
-            let cfg = Config::default();
-            let serialized_default =
-                toml::to_string(&cfg).expect("default `Config` is always serialisable.");
-
-            fs::write(config_file, serialized_default, Context::Config)?;
-
-            Ok(cfg)
-        } else {
-            let cfg_contents = fs::read_to_string(&config_file, Context::Config)?;
-
-            let cfg: Config =
-                toml::from_str(&cfg_contents).map_err(|e| Error::Deserialisation {
-                    cause: e.to_string(),
-                    context: Context::Config,
-                })?;
-
-            Ok(cfg)
-        }
+        PathBuf::from_iter([
+            cfg_dir.as_path(),
+            Path::new("mkdev"),
+            Path::new("config.toml"),
+        ])
     }
 }
 
@@ -175,12 +213,14 @@ fn default_vim() -> bool {
 impl Default for Config {
     fn default() -> Self {
         let recipe_dir = RecipeStore::default_recipe_dir();
+        let extra_dirs = Vec::new();
         let vim = default_vim();
         let subs = default_subs();
         let recipe_fmt = FormatConfig::default();
 
         Self {
             recipe_dir,
+            extra_dirs,
             vim,
             subs,
             recipe_fmt,

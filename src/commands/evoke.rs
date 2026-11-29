@@ -175,7 +175,7 @@ where
     P: AsRef<Path>,
 {
     // Make `dir` absolute before proceeding, if possible.
-    let user_subs: HashMap<_, _> = Config::get()?
+    let user_subs: HashMap<_, _> = Config::get()
         .subs
         .iter()
         // Patch in reserved values

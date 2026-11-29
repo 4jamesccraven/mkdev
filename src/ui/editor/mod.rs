@@ -76,7 +76,7 @@ impl EditorAction {
     fn select_action() -> InquireResult<EditorAction> {
         let message = &t!("menus.editor.what_next");
         let opts: Vec<_> = EditorAction::iter().collect();
-        let vim = Config::get().unwrap().vim;
+        let vim = Config::get().vim;
 
         Select::new(message, opts)
             .with_vim_mode(vim)

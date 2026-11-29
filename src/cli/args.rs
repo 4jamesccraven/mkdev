@@ -19,7 +19,7 @@ use super::style::mkdev_cli_style;
 
 #[expect(unused)]
 use crate::commands::{self, *};
-use crate::config::Config;
+use crate::config::{Config, MKDEV_CONFIG_VAR};
 use crate::error::Error;
 use crate::man::MkdevMan;
 use crate::recipe::RecipeStore;
@@ -61,7 +61,7 @@ pub struct Cli {
     pub command: Option<Commands>,
 
     /// Override the config path.
-    #[arg(short, long, env = "MKDEV_CONFIG")]
+    #[arg(short, long, env = MKDEV_CONFIG_VAR)]
     pub config: Option<PathBuf>,
 
     /// Alias for 'mk imprint --interactive'.
@@ -104,16 +104,18 @@ impl Cli {
             self.print_config,
             self.print_license,
             self.print_license_identifier,
-        ];
+        ]
+        .into_iter()
+        .any(identity);
 
-        if command_present && skips_commands.into_iter().any(identity) {
+        if command_present && skips_commands {
             warning!("{}", t!("warnings.subcommand_suppressed"));
         }
 
         match self.command {
             // Flags that suppress commands (hooks)
             _ if self.man_page => MkdevMan::write_all("./mkdev-man"),
-            _ if self.print_config => Config::get()?.print(),
+            _ if self.print_config => Config::get().print(),
             _ if self.gen_config => Config::default().print(),
             _ if self.print_license => {
                 println!("{}", include_str!("../../LICENSE"));
