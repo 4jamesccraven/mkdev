@@ -17,7 +17,7 @@
 //! Implementation of `mk alter`.
 use super::MkdevCommand;
 
-use crate::error::Error;
+use crate::error::MkdevResult;
 use crate::recipe::RecipeStore;
 use crate::ui::run_editor;
 use crate::warning;
@@ -32,12 +32,12 @@ pub struct Alter {
 }
 
 impl MkdevCommand for Alter {
-    fn execute(self, store: RecipeStore) -> Result<(), Error> {
+    fn execute(self, store: RecipeStore) -> MkdevResult<()> {
         alter_command(self, store)
     }
 }
 
-pub fn alter_command(args: Alter, mut store: RecipeStore) -> Result<(), Error> {
+pub fn alter_command(args: Alter, mut store: RecipeStore) -> MkdevResult<()> {
     let original_recipe = store.pick_one(&args.recipe)?.recipe.clone();
     let original_is_external = store.is_external(&original_recipe.as_id()) == Some(true);
 

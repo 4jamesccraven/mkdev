@@ -21,13 +21,13 @@ use super::prompts::{get_recipe_description, get_recipe_name, select_contents};
 #[expect(unused)]
 use crate::commands::Imprint;
 
-use crate::error::Error;
+use crate::error::MkdevResult;
 use crate::fs::current_dir;
 use crate::recipe::Recipe;
 use crate::recipe::capture::capture_contents;
 
 /// Interactively imprint a recipe from the current directory.
-pub fn run_imprinter() -> Result<Recipe, Error> {
+pub fn run_imprinter() -> MkdevResult<Recipe> {
     // Ensure the config is loaded in memory before proceeding.
     let mut recipe = Recipe::default();
     let cwd = current_dir()?;

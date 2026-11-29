@@ -20,7 +20,7 @@
 use super::MkdevCommand;
 
 use crate::cli::SubcommandType;
-use crate::error::Error;
+use crate::error::MkdevResult;
 use crate::man::MkdevMan;
 use crate::recipe::RecipeStore;
 
@@ -37,12 +37,12 @@ pub struct Info {
 }
 
 impl MkdevCommand for Info {
-    fn execute(self, store: RecipeStore) -> Result<(), Error> {
+    fn execute(self, store: RecipeStore) -> MkdevResult<()> {
         info_command(self, store)
     }
 }
 
-pub fn info_command(args: Info, _: RecipeStore) -> Result<(), Error> {
+pub fn info_command(args: Info, _: RecipeStore) -> MkdevResult<()> {
     if let Some(item) = args.item {
         match item {
             InfoItem::Command(c) => MkdevMan::subcommand_discriminant(c).open(),

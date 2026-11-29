@@ -18,7 +18,7 @@
 use super::model::{ManifestEntry, RecipeStore};
 use super::pick_results::PickResults;
 
-use crate::error::Error;
+use crate::error::{Error, MkdevResult};
 use crate::recipe::RecipeId;
 
 use std::ops::Index;
@@ -48,7 +48,7 @@ impl RecipeStore {
     ///
     /// If the input contains both a namespace _and_ a recipe name, and the exact match fails, the
     /// other strategies are not employed, and an error is immediately returned.
-    pub(super) fn pick_raw(&self, recipe_id: &RecipeId) -> Result<&RecipeId, Error> {
+    pub(super) fn pick_raw(&self, recipe_id: &RecipeId) -> MkdevResult<&RecipeId> {
         // Always prefer an exact match.
         if let Some((key, _)) = self.manifest.get_key_value(recipe_id) {
             return Ok(key);
@@ -99,7 +99,7 @@ impl RecipeStore {
     }
 
     /// Query the store for a single manifest entry.
-    pub fn pick_one<K>(&self, recipe_id: K) -> Result<&ManifestEntry, Error>
+    pub fn pick_one<K>(&self, recipe_id: K) -> MkdevResult<&ManifestEntry>
     where
         K: Into<RecipeId>,
     {
@@ -108,7 +108,7 @@ impl RecipeStore {
     }
 
     /// Query the store for a reference to the canonical key matching the input key.
-    pub fn pick_id<K>(&self, recipe_id: K) -> Result<&RecipeId, Error>
+    pub fn pick_id<K>(&self, recipe_id: K) -> MkdevResult<&RecipeId>
     where
         K: Into<RecipeId>,
     {
@@ -117,7 +117,7 @@ impl RecipeStore {
     }
 
     /// Query the store for several manifest entries.
-    pub fn pick_many<I, K>(&self, recipe_ids: I) -> Result<PickResults<'_>, Error>
+    pub fn pick_many<I, K>(&self, recipe_ids: I) -> MkdevResult<PickResults<'_>>
     where
         I: IntoIterator<Item = K>,
         K: Into<RecipeId>,

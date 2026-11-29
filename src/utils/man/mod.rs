@@ -18,7 +18,7 @@
 mod man5;
 
 use crate::cli::{Cli, SubcommandType};
-use crate::error::{Error, ErrorContext};
+use crate::error::{Error, ErrorContext, MkdevResult};
 use crate::fs;
 
 use std::boxed::Box;
@@ -99,7 +99,7 @@ impl MkdevMan {
     }
 
     /// Display the man page to the user.
-    pub fn open(&self) -> Result<(), Error> {
+    pub fn open(&self) -> MkdevResult<()> {
         use std::process::{Command, Stdio};
 
         let bytes = self.to_bytes();
@@ -137,7 +137,7 @@ impl MkdevMan {
     }
 
     /// Writes all man pages to the provided directory.
-    pub fn write_all(dir: impl AsRef<Path>) -> Result<(), Error> {
+    pub fn write_all(dir: impl AsRef<Path>) -> MkdevResult<()> {
         // Ensure the path exists.
         let path = dir.as_ref();
         fs::create_dir_all(path, ErrorContext::Man)?;
@@ -146,7 +146,7 @@ impl MkdevMan {
     }
 
     /// Write the man page to its default file in the provided directory.
-    pub fn write_in<P>(&self, dir: P) -> Result<(), Error>
+    pub fn write_in<P>(&self, dir: P) -> MkdevResult<()>
     where
         P: AsRef<Path>,
     {

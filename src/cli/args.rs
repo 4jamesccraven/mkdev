@@ -20,7 +20,7 @@ use super::style::mkdev_cli_style;
 #[expect(unused)]
 use crate::commands::{self, *};
 use crate::config::{Config, MKDEV_CONFIG_VAR};
-use crate::error::Error;
+use crate::error::MkdevResult;
 use crate::man::MkdevMan;
 use crate::recipe::RecipeStore;
 use crate::warning;
@@ -94,7 +94,7 @@ pub struct Cli {
 
 impl Cli {
     /// Execute the parsed subcommand.
-    pub fn execute(self, store: RecipeStore) -> Result<(), Error> {
+    pub fn execute(self, store: RecipeStore) -> MkdevResult<()> {
         use crate::commands::MkdevCommand;
 
         let command_present = self.command.is_some();

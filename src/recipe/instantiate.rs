@@ -17,7 +17,7 @@
 //! Functions for instantiating recipes in the local environment.
 use super::RecipeItem;
 
-use crate::error::{Error, ErrorContext};
+use crate::error::{Error, ErrorContext, MkdevResult};
 use crate::fs;
 
 use std::path::PathBuf;
@@ -26,7 +26,7 @@ use std::path::PathBuf;
 ///
 /// If a file in the target directory already exists and the conflict resolution strategy is not
 /// `Overwrite`, a Destruction error is returned.
-pub fn instantiate_contents(contents: &[RecipeItem], opts: &InstantiateOpts) -> Result<(), Error> {
+pub fn instantiate_contents(contents: &[RecipeItem], opts: &InstantiateOpts) -> MkdevResult<()> {
     contents.iter().try_for_each(|content| {
         let dest = opts.root_dir.join(content.as_path());
         if let Some(parent) = &dest.parent() {

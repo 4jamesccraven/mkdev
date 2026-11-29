@@ -16,7 +16,7 @@
 
 //! [`RecipeStore`] initialisation and helper functions.
 use crate::config::Config;
-use crate::error::{Error, ErrorContext};
+use crate::error::{Error, ErrorContext, MkdevResult};
 use crate::fs;
 use crate::recipe::{Recipe, RecipeId, RecipeKind};
 use crate::warning;
@@ -57,7 +57,7 @@ impl RecipeStore {
     /// directory, if unspecified by the user, resolves to `$XDG_DATA_HOME/mkdev`.
     ///
     /// For detailed information on the default location, see: [`dirs::data_dir`]
-    pub fn gather() -> Result<Self, Error> {
+    pub fn gather() -> MkdevResult<Self> {
         // Initialise here in case the store is not being used as part of the main program.
         // This doesn't override an existing value, see [`Config::from_file`].
         let config = Config::init()?;
@@ -82,7 +82,7 @@ impl RecipeStore {
     ///
     /// Returns `Ok((store, invalid_recipe_paths))` if the directories can be indexed. Otherwise
     /// returns an [`Error`]. Panics if no indices are passed.
-    pub fn gather_dirs<P>(dirs: &[P]) -> Result<(Self, Vec<Error>), Error>
+    pub fn gather_dirs<P>(dirs: &[P]) -> MkdevResult<(Self, Vec<Error>)>
     where
         P: AsRef<Path>,
     {
@@ -123,7 +123,7 @@ impl RecipeStore {
     /// For each entry, if it is valid it is added to a partial manifest, and if it's not, the
     /// invalid path is stored in a list with all the others. The function itself only errs if the
     /// directory cannot be read.
-    fn gather_dir<P>(dir: P) -> Result<(HashMap<RecipeId, ManifestEntry>, Vec<Error>), Error>
+    fn gather_dir<P>(dir: P) -> MkdevResult<(HashMap<RecipeId, ManifestEntry>, Vec<Error>)>
     where
         P: AsRef<Path>,
     {
@@ -179,7 +179,7 @@ impl RecipeStore {
     // ------------------------------------------------------------
 
     /// Returns the default index for new recipes.
-    fn default_index() -> Result<PathBuf, Error> {
+    fn default_index() -> MkdevResult<PathBuf> {
         let data_dir = Config::get().recipe_dir.clone();
         fs::create_dir_all(&data_dir, ErrorContext::Gather)?;
 

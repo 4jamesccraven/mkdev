@@ -21,7 +21,7 @@
 //! saved to the recipe directory.
 use super::MkdevCommand;
 
-use crate::error::{Error, ErrorContext};
+use crate::error::{Error, ErrorContext, MkdevResult};
 use crate::recipe::capture::{CaptureOpts, capture_contents_with};
 use crate::recipe::{Recipe, RecipeStore};
 use crate::ui::{self, confirm_recipe_overwrite};
@@ -96,13 +96,13 @@ pub struct Imprint {
 }
 
 impl MkdevCommand for Imprint {
-    fn execute(self, store: RecipeStore) -> Result<(), Error> {
+    fn execute(self, store: RecipeStore) -> MkdevResult<()> {
         imprint_command(self, store)
     }
 }
 
 /// Imprints a recipe using arguments from the command line, and post processes it accordingly.
-pub fn imprint_command(args: Imprint, mut store: RecipeStore) -> Result<(), Error> {
+pub fn imprint_command(args: Imprint, mut store: RecipeStore) -> MkdevResult<()> {
     // Generate the new recipe
     let new = if args.interactive {
         ui::run_imprinter()?
@@ -158,7 +158,7 @@ pub fn imprint_command(args: Imprint, mut store: RecipeStore) -> Result<(), Erro
 }
 
 /// Writes a recipe to a Nix file.
-fn write_to_nix(path: PathBuf, recipe: Recipe) -> Result<(), Error> {
+fn write_to_nix(path: PathBuf, recipe: Recipe) -> MkdevResult<()> {
     let recipe_as_nix = ser_nix::to_string(&recipe)
         .expect("ser_nix's serialisation is infallible with non-path types.");
 

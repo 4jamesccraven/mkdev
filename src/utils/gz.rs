@@ -17,7 +17,7 @@
 //! Wrappers for simple operations involving gzip (provided by [`flate2`]).
 use std::io::{Read, Write};
 
-use crate::error::Error;
+use crate::error::{Error, MkdevResult};
 
 use flate2::Compression;
 use flate2::bufread::GzDecoder;
@@ -26,7 +26,7 @@ use flate2::write::GzEncoder;
 /// Encodes the provided bytes as gzipped data.
 ///
 /// Returns the encoded bytes, or a [`Error::CompressionFailure`].
-pub fn encode_bytes(data: &[u8]) -> Result<Vec<u8>, Error> {
+pub fn encode_bytes(data: &[u8]) -> MkdevResult<Vec<u8>> {
     let mut encoder = GzEncoder::new(Vec::new(), Compression::default());
     encoder.write_all(data).map_err(Error::CompressionFailure)?;
     encoder.finish().map_err(Error::CompressionFailure)
@@ -35,7 +35,7 @@ pub fn encode_bytes(data: &[u8]) -> Result<Vec<u8>, Error> {
 /// Decodes the provided gzip data as bytes.
 ///
 /// Returns the decoded bytes, or a [`Error::CompressionFailure`].
-pub fn decode_bytes(data: &[u8]) -> Result<Vec<u8>, Error> {
+pub fn decode_bytes(data: &[u8]) -> MkdevResult<Vec<u8>> {
     let mut decoder = GzDecoder::new(data);
     let mut out = Vec::new();
     _ = decoder

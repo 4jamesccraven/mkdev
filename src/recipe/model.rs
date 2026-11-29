@@ -47,7 +47,7 @@
 use super::version::deserialise_declarative_recipe;
 use super::{Language, RecipeItem};
 
-use crate::error::Error;
+use crate::error::MkdevResult;
 use crate::recipe::detection::languages_for;
 use crate::recipe::version::RecipeKind;
 
@@ -81,7 +81,7 @@ impl Recipe {
     // ------------------------------------------------------------
     // Conversion
     // ------------------------------------------------------------
-    pub fn from_toml(toml: &str) -> Result<(Self, RecipeKind), Error> {
+    pub fn from_toml(toml: &str) -> MkdevResult<(Self, RecipeKind)> {
         deserialise_declarative_recipe(toml)
     }
 

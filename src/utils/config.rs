@@ -16,7 +16,7 @@
 
 //! mkdev's user configuration file.
 use crate::cli::Cli;
-use crate::error::{Error, ErrorContext};
+use crate::error::{Error, ErrorContext, MkdevResult};
 use crate::fs;
 use crate::presentation::FormatConfig;
 use crate::recipe::RecipeStore;
@@ -101,7 +101,7 @@ impl Config {
     /// The environment variables are read into the `config` attribute of the [`Cli`] struct, so no
     /// manual parsing happens in this method. It is CLAP that establishes the precedence of the
     /// manually specified flag over the environment variable.
-    pub fn from_args(args: &Cli) -> Result<&'static Self, Error> {
+    pub fn from_args(args: &Cli) -> MkdevResult<&'static Self> {
         let cfg_arg = args.config.as_deref();
         Self::from_file(cfg_arg.map_or_else(Self::default_path, Path::to_path_buf))
     }
@@ -110,7 +110,7 @@ impl Config {
     ///
     /// The path is either the value of the environment variable `MKDEV_CONFIG` or the default path
     /// (see [`Config::default_path`]).
-    pub fn init() -> Result<&'static Self, Error> {
+    pub fn init() -> MkdevResult<&'static Self> {
         let override_path = std::env::var(MKDEV_CONFIG_VAR).map(PathBuf::from).ok();
         Self::from_file(override_path.unwrap_or_else(Self::default_path))
     }
@@ -123,7 +123,7 @@ impl Config {
     /// ## Errors
     /// Errors are returned if the path exists but does not contain valid TOML, or if any IO-based
     /// errors occur.
-    pub fn from_file<P>(path: P) -> Result<&'static Self, Error>
+    pub fn from_file<P>(path: P) -> MkdevResult<&'static Self>
     where
         P: AsRef<Path>,
     {
@@ -156,7 +156,7 @@ impl Config {
     /// Serialise this [`Config`] to a TOML [`String`].
     ///
     /// This is a convenience method to avoid littering the codebase with calls to `map_err`.
-    pub fn to_toml(&self) -> Result<String, Error> {
+    pub fn to_toml(&self) -> MkdevResult<String> {
         toml::to_string(&self).map_err(|e| Error::Serialisation {
             cause: e.to_string(),
             context: ErrorContext::Config,
@@ -166,7 +166,7 @@ impl Config {
     /// Serialise and print `self`.
     ///
     /// Returns an [`Error::Serialisation`] if serialisation fails.
-    pub fn print(&self) -> Result<(), Error> {
+    pub fn print(&self) -> MkdevResult<()> {
         let self_str = self.to_toml()?;
         println!("{self_str}");
         Ok(())

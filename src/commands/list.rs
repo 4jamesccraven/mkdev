@@ -22,7 +22,7 @@ use super::MkdevCommand;
 
 use crate::cli::completion::recipe_completer;
 use crate::config::Config;
-use crate::error::Error;
+use crate::error::MkdevResult;
 use crate::presentation::{OutputFormat, format_recipe_list, recipe_treefmt};
 use crate::recipe::{Recipe, RecipeStore};
 
@@ -53,13 +53,13 @@ pub struct List {
 }
 
 impl MkdevCommand for List {
-    fn execute(self, store: RecipeStore) -> Result<(), Error> {
+    fn execute(self, store: RecipeStore) -> MkdevResult<()> {
         list_command(self, store)
     }
 }
 
 /// List a recipe/recipes in accordance to the provide command line arguments.
-pub fn list_command(args: List, store: RecipeStore) -> Result<(), Error> {
+pub fn list_command(args: List, store: RecipeStore) -> MkdevResult<()> {
     let output_type = args.output.unwrap_or_default();
 
     match args.recipe {

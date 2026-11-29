@@ -19,7 +19,7 @@
 //! For examining the exact contents of a recipe on disk.
 use super::MkdevCommand;
 
-use crate::error::Error;
+use crate::error::{Error, MkdevResult};
 use crate::recipe::RecipeStore;
 
 use std::io::Write;
@@ -42,12 +42,12 @@ pub struct Examine {
 }
 
 impl MkdevCommand for Examine {
-    fn execute(self, store: RecipeStore) -> Result<(), Error> {
+    fn execute(self, store: RecipeStore) -> MkdevResult<()> {
         examine_command(self, store)
     }
 }
 
-pub fn examine_command(args: Examine, store: RecipeStore) -> Result<(), Error> {
+pub fn examine_command(args: Examine, store: RecipeStore) -> MkdevResult<()> {
     let pick_results = store.pick_many(&args.recipes)?;
 
     // Show the paths only and exit if `--paths` is passed.

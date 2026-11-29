@@ -17,7 +17,7 @@
 //! Backwards compatibility layer for older recipe versions.
 use super::{Language, Recipe, RecipeItem, content::File};
 
-use crate::error::{Error, ErrorContext};
+use crate::error::{Error, ErrorContext, MkdevResult};
 
 #[expect(unused, reason = "docs only")]
 use crate::store::RecipeStore;
@@ -61,7 +61,7 @@ impl Default for RecipeKind {
 /// Deserialises a known version of the recipe format, and converts it to the most recent version.
 ///
 /// Returns [`Err`] if the recipe data doesn't match any known format.
-pub fn deserialise_declarative_recipe(value: &str) -> Result<(Recipe, RecipeKind), Error> {
+pub fn deserialise_declarative_recipe(value: &str) -> MkdevResult<(Recipe, RecipeKind)> {
     toml::from_str::<RecipeVersions>(value)
         .map(RecipeVersions::into_modern)
         .map_err(|e| Error::Deserialisation {

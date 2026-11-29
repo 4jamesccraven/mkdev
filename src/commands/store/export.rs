@@ -20,6 +20,7 @@ use super::*;
 use crate::cli::completion::index_completer;
 use crate::cli::style::mkdev_pb_style;
 use crate::error::ErrorContext;
+use crate::error::MkdevResult;
 use crate::fs;
 use crate::gz;
 
@@ -47,12 +48,12 @@ pub struct Export {
 }
 
 impl MkdevCommand for Export {
-    fn execute(self, store: RecipeStore) -> Result<(), Error> {
+    fn execute(self, store: RecipeStore) -> MkdevResult<()> {
         export_command(self, store)
     }
 }
 
-pub fn export_command(args: Export, store: RecipeStore) -> Result<(), Error> {
+pub fn export_command(args: Export, store: RecipeStore) -> MkdevResult<()> {
     // Insure valid index if one is specified.
     if let Some(ref idx) = args.index
         && !store.pick_indices().any(|i| i == idx)

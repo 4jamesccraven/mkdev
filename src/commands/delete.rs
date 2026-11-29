@@ -20,7 +20,7 @@
 use super::MkdevCommand;
 
 use crate::cli::completion::recipe_completer;
-use crate::error::Error;
+use crate::error::MkdevResult;
 use crate::recipe::RecipeStore;
 use crate::warn_if_external;
 
@@ -40,13 +40,13 @@ pub struct Delete {
 }
 
 impl MkdevCommand for Delete {
-    fn execute(self, store: RecipeStore) -> Result<(), Error> {
+    fn execute(self, store: RecipeStore) -> MkdevResult<()> {
         delete_command(self, store)
     }
 }
 
 /// Deletes recipes based on command line arguments.
-pub fn delete_command(args: Delete, mut store: RecipeStore) -> Result<(), Error> {
+pub fn delete_command(args: Delete, mut store: RecipeStore) -> MkdevResult<()> {
     let ids: Vec<_> = if !args.namespace {
         store.pick_many(&args.targets)?.ids().collect()
     } else {

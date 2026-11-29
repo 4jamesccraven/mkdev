@@ -17,7 +17,7 @@
 //! Implementation of `mk store check`.
 use super::*;
 
-use crate::error::Error;
+use crate::error::MkdevResult;
 
 #[derive(Parser, Debug)]
 pub struct Check {
@@ -47,12 +47,12 @@ pub struct Check {
 }
 
 impl MkdevCommand for Check {
-    fn execute(self, store: RecipeStore) -> Result<(), Error> {
+    fn execute(self, store: RecipeStore) -> MkdevResult<()> {
         check_command(self, store)
     }
 }
 
-pub fn check_command(args: Check, mut store: RecipeStore) -> Result<(), Error> {
+pub fn check_command(args: Check, mut store: RecipeStore) -> MkdevResult<()> {
     let manifest_copy: Vec<_> = store
         .pick_values()
         .map(|(i, e)| (i.clone(), e.clone()))
