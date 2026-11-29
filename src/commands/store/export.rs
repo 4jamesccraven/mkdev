@@ -19,7 +19,7 @@ use super::*;
 
 use crate::cli::completion::index_completer;
 use crate::cli::style::mkdev_pb_style;
-use crate::error::{ErrorContext, Subject};
+use crate::error::ErrorContext;
 use crate::fs;
 use crate::gz;
 
@@ -27,6 +27,7 @@ use std::path::PathBuf;
 
 use clap_complete::ArgValueCompleter;
 use indicatif::{HumanBytes, ProgressFinish};
+use rust_i18n::t;
 
 #[derive(Parser, Debug)]
 pub struct Export {
@@ -57,7 +58,7 @@ pub fn export_command(args: Export, store: RecipeStore) -> Result<(), Error> {
         && !store.pick_indices().any(|i| i == idx)
     {
         return Err(Error::Invalid {
-            subject: Subject::Index,
+            subject: t!("subject.index").into_owned(),
             examples: Some(vec![format!("{}", idx.display())]),
         });
     }

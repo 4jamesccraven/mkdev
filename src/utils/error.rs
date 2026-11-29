@@ -29,7 +29,7 @@ pub enum Error {
     // ------------------------------------------------------------
     /// Recipe(s) were not specified.
     #[error("{}", t!("errors.none_specified", subject => .subject))]
-    NoneSpecified { subject: Subject },
+    NoneSpecified { subject: String },
 
     /// The value is invalid in the context it was received.
     #[error(
@@ -42,7 +42,7 @@ pub enum Error {
         }
     )]
     Invalid {
-        subject: Subject,
+        subject: String,
         examples: Option<Vec<String>>,
     },
 
@@ -126,7 +126,7 @@ pub enum Error {
         "{}",
         match .code {
             Some(code) => format!("{}: {}", t!("errors.child_failed_with"), code),
-            None => t!("errors.child_failed_unknown").to_string(),
+            None => t!("errors.child_failed_unknown").into_owned(),
         }
     )]
     UnsuccessfulChild { code: Option<i32> },
@@ -201,40 +201,6 @@ impl std::fmt::Display for ErrorContext {
                 ErrorContext::Imprint  => t!("contexts.imprint"),
                 ErrorContext::Man      => t!("contexts.man"),
                 ErrorContext::Tempfile => t!("contexts.tempfile"),
-            }
-        )
-    }
-}
-
-/// A subject for the Invalid and NoneSpecified error types.
-#[derive(Clone, Copy, Debug)]
-pub enum Subject {
-    Recipe,
-    Recipes,
-    Index,
-}
-
-impl Subject {
-    /// Gets the correct plurality from a count.
-    ///
-    /// Panics if 0 is passed.
-    pub fn from_recipe_count(count: usize) -> Self {
-        match count {
-            1 => Self::Recipe,
-            0 | 2.. => Self::Recipes,
-        }
-    }
-}
-
-impl std::fmt::Display for Subject {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        write!(
-            f,
-            "{}",
-            match self {
-                Self::Recipe => t!("subject.recipe"),
-                Self::Recipes => t!("subject.recipes"),
-                Self::Index => t!("subject.index"),
             }
         )
     }

@@ -18,11 +18,13 @@
 use super::model::{ManifestEntry, RecipeStore};
 use super::pick_results::PickResults;
 
+use crate::error::Error;
+use crate::recipe::RecipeId;
+
 use std::ops::Index;
 use std::path::PathBuf;
 
-use crate::error::{Error, Subject};
-use crate::recipe::RecipeId;
+use rust_i18n::t;
 
 impl RecipeStore {
     // ------------------------------------------------------------
@@ -55,7 +57,7 @@ impl RecipeStore {
         // If the exact match failed with both parts specified, that recipe does not exist.
         if recipe_id.namespace.is_some() || recipe_id.explicit_global {
             return Err(Error::Invalid {
-                subject: Subject::Recipe,
+                subject: t!("subject.recipe").into_owned(),
                 examples: Some(vec![recipe_id.to_string()]),
             });
         }
@@ -79,7 +81,7 @@ impl RecipeStore {
 
         match potential_matches.len() {
             0 => Err(Error::Invalid {
-                subject: Subject::Recipe,
+                subject: t!("subject.recipe").into_owned(),
                 examples: Some(vec![recipe_id.to_string()]),
             }),
             1 => {
