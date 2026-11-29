@@ -22,14 +22,14 @@ use clap::{CommandFactory, Parser};
 use clap_complete::CompleteEnv;
 
 fn main() {
-    // Init completion and i18n (internationalisation).
+    // Handle completion requests
     CompleteEnv::with_factory(Cli::command).complete();
-    mkdev::init_i18n();
 
-    // Parse arguments, and override the config location if necessary.
+    // Parse arguments and initialise config and i18n (internationalisation).
     let args = Cli::parse();
-    if let Some(ref path) = args.config {
-        Config::override_path(path);
+    mkdev::init_i18n();
+    if let Err(why) = Config::from_args(&args) {
+        die!("{why}");
     }
 
     // Run main logic on the store.

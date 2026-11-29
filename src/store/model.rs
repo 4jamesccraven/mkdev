@@ -176,7 +176,7 @@ impl RecipeStore {
 
     /// Returns the default index for new recipes.
     fn default_index() -> Result<PathBuf, Error> {
-        let data_dir = Config::get()?.recipe_dir.clone();
+        let data_dir = Config::get().recipe_dir.clone();
         fs::create_dir_all(&data_dir, Context::Gather)?;
 
         Ok(data_dir)

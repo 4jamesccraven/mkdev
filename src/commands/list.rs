@@ -86,10 +86,7 @@ fn display_all(recipes: Vec<&Recipe>, output_type: OutputFormat, show_descriptio
     use OutputFormat::*;
     match output_type {
         Default => {
-            let mut display_cfg = Config::get()
-                .expect("config is guaranteed to be set")
-                .recipe_fmt
-                .clone();
+            let mut display_cfg = Config::get().recipe_fmt.clone();
 
             if display_cfg.show_descriptions.is_none() {
                 display_cfg.show_descriptions = Some(show_description)

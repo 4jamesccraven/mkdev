@@ -120,7 +120,7 @@ impl EditorAction {
 
     /// Change a file or directory.
     pub fn edit_content(&self, recipe: &mut Recipe) -> InquireResult<bool> {
-        let use_vim_mode: bool = Config::get().unwrap().vim;
+        let use_vim_mode: bool = Config::get().vim;
 
         // Select the content to edit
         let content_item = try_prompt!(
@@ -168,7 +168,7 @@ impl EditorAction {
     /// Select files and directories to remove from the recipe.
     pub fn remove_contents(&self, recipe: &mut Recipe) -> InquireResult<bool> {
         let formatter: MultiOptionFormatter<RecipeItem> = &multiselect_truncate_formatter;
-        let use_vim_mode = Config::get().unwrap().vim;
+        let use_vim_mode = Config::get().vim;
 
         // Select contents to remove.
         let contents = try_prompt!(
