@@ -58,7 +58,10 @@ impl RecipeStore {
     ///
     /// For detailed information on the default location, see: [`dirs::data_dir`]
     pub fn gather() -> Result<Self, Error> {
-        let mut dirs = Config::get().extra_dirs.clone();
+        // Initialise here in case the store is not being used as part of the main program.
+        // This doesn't override an existing value, see [`Config::from_file`].
+        let config = Config::init()?;
+        let mut dirs = config.extra_dirs.clone();
         dirs.push(Self::default_index()?);
 
         let (store, errs) = Self::gather_dirs(&dirs)?;
