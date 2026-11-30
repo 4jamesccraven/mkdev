@@ -144,6 +144,12 @@ impl Config {
             return Ok(CONFIG.get().unwrap());
         }
 
+        if let Some(parent) = path.parent()
+            && !parent.is_dir()
+        {
+            fs::create_dir_all(parent, ErrorContext::Config)?;
+        }
+
         let default = Self::default();
         fs::write(path, default.to_toml()?, ErrorContext::Config)?;
 
