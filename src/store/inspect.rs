@@ -20,7 +20,7 @@
 //! about a user's recipes.
 use super::RecipeStore;
 
-use crate::error::{Context, Error};
+use crate::error::{Error, ErrorContext, MkdevResult};
 use crate::fs;
 use crate::recipe::{Language, RecipeId, RecipeItem, RecipeKind, version};
 
@@ -30,7 +30,7 @@ impl RecipeStore {
     // ------------------------------------------------------------
 
     /// Print the recipe's contents as they appear on disk to stdout.
-    pub fn recipe_cat<K>(&self, recipe_id: K) -> Result<(), Error>
+    pub fn recipe_cat<K>(&self, recipe_id: K) -> MkdevResult<()>
     where
         K: Into<RecipeId>,
     {
@@ -46,27 +46,27 @@ impl RecipeStore {
     /// Reads the source file for the recipe as a [`String`].
     ///
     /// This skips any compatibility conversions, giving the raw file exactly as it is on disk.
-    pub fn recipe_data<K>(&self, recipe_id: K) -> Result<String, Error>
+    pub fn recipe_data<K>(&self, recipe_id: K) -> MkdevResult<String>
     where
         K: Into<RecipeId>,
     {
         let id = self.pick_raw(&recipe_id.into())?;
         let store_path = self.manifest[id].store_path.as_path();
 
-        fs::read_to_string(store_path, Context::Gather)
+        fs::read_to_string(store_path, ErrorContext::Gather)
     }
 
     /// Reads the source file for the recipe as bytes.
     ///
     /// This skips any compatibility conversions, giving the raw file exactly as it is on disk.
-    pub fn recipe_data_bytes<K>(&self, recipe_id: K) -> Result<Vec<u8>, Error>
+    pub fn recipe_data_bytes<K>(&self, recipe_id: K) -> MkdevResult<Vec<u8>>
     where
         K: Into<RecipeId>,
     {
         let id = self.pick_raw(&recipe_id.into())?;
         let store_path = self.manifest[id].store_path.as_path();
 
-        fs::read(store_path, Context::Gather)
+        fs::read(store_path, ErrorContext::Gather)
     }
 
     // ------------------------------------------------------------
@@ -136,7 +136,7 @@ impl RecipeStore {
     /// by the store.
     ///
     /// An [`Err`] is returned if the recipe doesn't exist in the store.
-    pub fn filename_matches_id(&self, recipe_id: &RecipeId) -> Result<bool, Error> {
+    pub fn filename_matches_id(&self, recipe_id: &RecipeId) -> MkdevResult<bool> {
         let key = self.pick_raw(recipe_id)?;
         let store_path = &self.manifest[key].store_path;
         let recipe = &self.manifest[key].recipe;
@@ -151,7 +151,7 @@ impl RecipeStore {
     /// Determines if the recipe has the most modern format available to it by reading its metadata.
     ///
     /// An [`Err`] is returned if the recipe doesn't exist in the store.
-    pub fn recipe_is_modern(&self, recipe_id: &RecipeId) -> Result<bool, Error> {
+    pub fn recipe_is_modern(&self, recipe_id: &RecipeId) -> MkdevResult<bool> {
         let key = self.pick_raw(recipe_id)?;
         let version = &self.manifest[key].kind;
 

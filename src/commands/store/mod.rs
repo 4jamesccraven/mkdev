@@ -17,7 +17,7 @@
 //! Implementation of `mk store`.
 use super::MkdevCommand;
 
-use crate::error::Error;
+use crate::error::{Error, MkdevResult};
 use crate::store::RecipeStore;
 
 use clap::{Parser, Subcommand};
@@ -66,12 +66,12 @@ pub enum StoreSubcommand {
 }
 
 impl MkdevCommand for Store {
-    fn execute(self, store: RecipeStore) -> Result<(), Error> {
+    fn execute(self, store: RecipeStore) -> MkdevResult<()> {
         store_command(self, store)
     }
 }
 
-pub fn store_command(args: Store, store: RecipeStore) -> Result<(), Error> {
+pub fn store_command(args: Store, store: RecipeStore) -> MkdevResult<()> {
     match args.command {
         StoreSubcommand::Check(args) => args.execute(store),
         StoreSubcommand::Scry(args) => args.execute(store),

@@ -45,14 +45,16 @@
 //! ```
 use super::RecipeStore;
 
-use crate::error::{Context, Error};
+use crate::error::{Error, ErrorContext, MkdevResult};
 use crate::{fs, warning};
 
 use std::collections::{HashMap, HashSet};
 use std::io::Read;
 use std::path::{Path, PathBuf};
 
-const MANIFEST_FILE: &str = "mk::manifest.json";
+use rust_i18n::t;
+
+pub const MANIFEST_FILE: &str = "mk::manifest.json";
 
 impl RecipeStore {
     // ------------------------------------------------------------
@@ -64,7 +66,7 @@ impl RecipeStore {
     /// Returns the bytes of a tar archive.
     ///
     /// Returns an [`Err`] if the indices are not inside the store, or if the paths cannot be read.
-    pub fn tar_indices(&self, indices: &[impl AsRef<Path>]) -> Result<Vec<u8>, Error> {
+    pub fn tar_indices(&self, indices: &[impl AsRef<Path>]) -> MkdevResult<Vec<u8>> {
         self.tar_indices_with_progress(indices, |_, _| ())
     }
 
@@ -79,7 +81,7 @@ impl RecipeStore {
         &self,
         indices: &[impl AsRef<Path>],
         on_progress: impl Fn(usize, &Path),
-    ) -> Result<Vec<u8>, Error> {
+    ) -> MkdevResult<Vec<u8>> {
         let existing: HashSet<_> = self.pick_indices().cloned().collect();
         let (selected, non_existent): (Vec<_>, Vec<_>) = indices
             .iter()
@@ -87,19 +89,18 @@ impl RecipeStore {
             .partition(|&p| existing.contains(p));
 
         if !non_existent.is_empty() {
-            let false_indices = non_existent
+            let false_indices: Vec<_> = non_existent
                 .into_iter()
-                .map(|p| p.to_string_lossy())
-                .collect::<Vec<_>>()
-                .join(", ");
+                .map(|p| format!("{}", p.display()))
+                .collect();
 
-            return Err(Error::Serialisation {
-                // TODO: i18n
-                cause: format!(
-                    "attempted to serialise non-existent store indices: {}",
-                    false_indices
-                ),
-                context: Context::Backup,
+            // format!(
+            //     "attempted to serialise non-existent store indices: {}",
+            //     false_indices
+            // ),
+            return Err(Error::Invalid {
+                subject: t!("subject.index").into_owned(),
+                examples: Some(false_indices),
             });
         }
 
@@ -120,7 +121,7 @@ impl RecipeStore {
     /// Installs a backup into the store from tar data.
     ///
     /// Returns [`Err`] if the archive is corrupt or the data can't be written to disk.
-    pub fn install_tar(&mut self, tar_bytes: &[u8]) -> Result<(), Error> {
+    pub fn install_tar(&mut self, tar_bytes: &[u8]) -> MkdevResult<()> {
         self.install_tar_with_progress(tar_bytes, |_, _| ())
     }
 
@@ -132,7 +133,7 @@ impl RecipeStore {
         &mut self,
         tar_bytes: &[u8],
         on_progress: impl Fn(usize, &Path),
-    ) -> Result<(), Error> {
+    ) -> MkdevResult<()> {
         let backup = StoreBackup::from_tar(tar_bytes)?;
         backup.install(on_progress, self)
     }
@@ -151,7 +152,7 @@ pub struct StoreBackup {
 
 impl StoreBackup {
     /// Read a backup from a tar archive.
-    pub fn from_tar(bytes: &[u8]) -> Result<Self, Error> {
+    pub fn from_tar(bytes: &[u8]) -> MkdevResult<Self> {
         let mut archive = tar::Archive::new(bytes);
         let mut manifest: Option<HashMap<u32, PathBuf>> = None;
         let mut pending_entries = Vec::new();
@@ -167,7 +168,7 @@ impl StoreBackup {
                 manifest = Some(serde_json::from_slice(&contents).map_err(|e| {
                     Error::Deserialisation {
                         cause: e.to_string(),
-                        context: Context::Backup,
+                        context: ErrorContext::Backup,
                     }
                 })?);
             } else {
@@ -175,11 +176,7 @@ impl StoreBackup {
             }
         }
 
-        let manifest = manifest.ok_or_else(|| Error::Deserialisation {
-            cause: format!("no '{MANIFEST_FILE}' in archive"),
-            context: Context::Backup,
-        })?;
-
+        let manifest = manifest.ok_or(Error::NoArchiveManifest)?;
         let entries = pending_entries
             .into_iter()
             .map(|(path, contents)| BackupEntry::resolved_from(path, contents, &manifest))
@@ -225,7 +222,7 @@ impl StoreBackup {
 
             let index = dir_manifest[&dir];
             let Some(name) = path.file_name().map(Into::into) else {
-                warning!("skipping empty path");
+                warning!("{}", t!("errors.no_file_name"));
                 continue;
             };
             let source = path.to_path_buf();
@@ -246,18 +243,18 @@ impl StoreBackup {
     }
 
     /// Reads the source of all entries, ensuring that their contents are loaded into memory.
-    pub fn read_entries(&mut self) -> Result<(), Error> {
+    pub fn read_entries(&mut self) -> MkdevResult<()> {
         self.entries.iter_mut().try_for_each(|e| {
-            e.contents = fs::read(&e.source, Context::Backup)?;
+            e.contents = fs::read(&e.source, ErrorContext::Backup)?;
             Ok(())
         })
     }
 
     /// Serialise the manifest to json.
-    fn to_manifest_json(&self) -> Result<Vec<u8>, Error> {
+    fn to_manifest_json(&self) -> MkdevResult<Vec<u8>> {
         serde_json::to_vec(&self.manifest).map_err(|e| Error::Serialisation {
             cause: e.to_string(),
-            context: Context::Backup,
+            context: ErrorContext::Backup,
         })
     }
 
@@ -266,7 +263,7 @@ impl StoreBackup {
         &self,
         on_progress: impl Fn(usize, &Path),
         store: &mut RecipeStore,
-    ) -> Result<(), Error> {
+    ) -> MkdevResult<()> {
         let existing_indices: HashSet<_> = store.pick_indices().cloned().collect();
 
         let target_len = self.entries.len();
@@ -280,10 +277,10 @@ impl StoreBackup {
             }
 
             // Ensure the index exists.
-            fs::create_dir_all(index, Context::Backup)?;
+            fs::create_dir_all(index, ErrorContext::Backup)?;
 
             // Write the recipe.
-            fs::write(dest, content, Context::Backup)?;
+            fs::write(dest, content, ErrorContext::Backup)?;
 
             on_progress(target_len, dest);
         }
@@ -295,7 +292,7 @@ impl StoreBackup {
     /// Converts the backup into a tar file returned as bytes.
     ///
     /// Returns an error if any of the backup source files cannot be read.
-    pub fn into_tar(self, on_progress: impl Fn(usize, &Path)) -> Result<Vec<u8>, Error> {
+    pub fn into_tar(self, on_progress: impl Fn(usize, &Path)) -> MkdevResult<Vec<u8>> {
         let mut archive = tar::Builder::new(Vec::new());
 
         // Serialise the manifest for the pseudo-parents as json, and write that data into the
@@ -319,7 +316,7 @@ impl StoreBackup {
                 .inspect_err(|e| eprintln!("{e}"))
                 .map_err(|_| Error::FsDenied {
                     which: entry.source.clone(),
-                    context: Context::Backup,
+                    context: ErrorContext::Backup,
                 })?;
 
             on_progress(backup_len, &entry.source);
@@ -351,41 +348,29 @@ impl BackupEntry {
         pseudo_path: PathBuf,
         contents: Vec<u8>,
         manifest: &HashMap<u32, PathBuf>,
-    ) -> Result<Self, Error> {
+    ) -> MkdevResult<Self> {
         let Some(parent) = pseudo_path.parent() else {
-            return Err(Error::Deserialisation {
-                cause: format!(
-                    "attempt to write orphaned recipe '{}'",
-                    pseudo_path.display()
-                ),
-                context: Context::Backup,
-            });
+            return Err(Error::OrphanedArchiveMember(pseudo_path));
         };
 
-        let index = parent //.
+        let index: u32 = parent //.
             .to_string_lossy()
-            .parse::<u32>()
-            .map_err(|e| Error::Deserialisation {
-                cause: format!("could not parse parent index: {e}"),
-                context: Context::Backup,
-            })?;
+            .parse()?;
 
-        let name =
-            pseudo_path
-                .file_name()
-                .map(PathBuf::from)
-                .ok_or_else(|| Error::Deserialisation {
-                    cause: "entry has no file name".to_string(),
-                    context: Context::Backup,
-                })?;
+        let name = pseudo_path
+            .file_name()
+            .map(PathBuf::from)
+            .ok_or(Error::NoFileName)?;
 
-        let source = manifest
-            .get(&index)
-            .ok_or_else(|| Error::Deserialisation {
-                cause: format!("no parent in manifest for id {index}"),
-                context: Context::Backup,
-            })?
-            .join(&name);
+        let source = match manifest.get(&index) {
+            Some(parent) => parent.join(&name),
+            None => {
+                return Err(Error::InvalidArchiveIndex {
+                    parsed_index: index,
+                    pseudo_path,
+                });
+            }
+        };
 
         Ok(Self {
             index,
@@ -399,13 +384,13 @@ impl BackupEntry {
 /// Parses the path and file contents from a single entry in a tar archive.
 fn read_tar_entry<'a, R>(
     entry: Result<tar::Entry<'a, R>, std::io::Error>,
-) -> Result<(PathBuf, Vec<u8>), Error>
+) -> MkdevResult<(PathBuf, Vec<u8>)>
 where
     R: std::io::Read + 'a,
 {
     let mut entry = entry.map_err(|e| Error::Deserialisation {
         cause: format!("entry: {e}"),
-        context: Context::Backup,
+        context: ErrorContext::Backup,
     })?;
 
     let path = match entry.path() {

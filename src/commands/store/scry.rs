@@ -30,12 +30,12 @@ pub struct Scry {
 }
 
 impl MkdevCommand for Scry {
-    fn execute(self, store: RecipeStore) -> Result<(), Error> {
+    fn execute(self, store: RecipeStore) -> MkdevResult<()> {
         scry_command(self, store)
     }
 }
 
-pub fn scry_command(args: Scry, store: RecipeStore) -> Result<(), Error> {
+pub fn scry_command(args: Scry, store: RecipeStore) -> MkdevResult<()> {
     let id = store.pick_id(args.recipe)?;
     let entry = &store[id];
 

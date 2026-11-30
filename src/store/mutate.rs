@@ -17,7 +17,7 @@
 //! Functions that mutate the store's state.
 use super::model::{ManifestEntry, RecipeStore};
 
-use crate::error::{Context, Error};
+use crate::error::{Error, ErrorContext, MkdevResult};
 use crate::fs;
 use crate::recipe::{Recipe, RecipeId, RecipeKind};
 
@@ -31,7 +31,7 @@ impl RecipeStore {
     /// Add a recipe to the store, using the default save location.
     ///
     /// This not only adds it to the memory in-store, but saves it on disk as well.
-    pub fn save(&mut self, recipe: Recipe) -> Result<PathBuf, Error> {
+    pub fn save(&mut self, recipe: Recipe) -> MkdevResult<PathBuf> {
         let dir = self.default_dir.clone();
         self.save_in(dir, recipe)
     }
@@ -39,14 +39,14 @@ impl RecipeStore {
     /// Add a recipe to the store.
     ///
     /// This not only adds it to the memory in-store, but saves it on disk as well.
-    pub fn save_in<P>(&mut self, dir: P, recipe: Recipe) -> Result<PathBuf, Error>
+    pub fn save_in<P>(&mut self, dir: P, recipe: Recipe) -> MkdevResult<PathBuf>
     where
         P: AsRef<Path>,
     {
         // Ensure that the intended directory exists. Unless it's the default index, which is
         // verified once at init time.
         if dir.as_ref() != self.default_dir {
-            fs::create_dir_all(dir.as_ref(), Context::Imprint)?;
+            fs::create_dir_all(dir.as_ref(), ErrorContext::Imprint)?;
         }
 
         // Calculate the store path.
@@ -56,7 +56,7 @@ impl RecipeStore {
         // Serialise the recipe and store it on disk.
         let contents = toml::to_string_pretty(&recipe)
             .expect("Recipes are generated at runtime in a toml-serialisable way.");
-        fs::write(&store_path, contents, Context::Imprint)?;
+        fs::write(&store_path, contents, ErrorContext::Imprint)?;
 
         // Add to manifest.
         let recipe_key = recipe.as_id();
@@ -78,7 +78,7 @@ impl RecipeStore {
     ///
     /// This operation is atomic---if the path is changed, so does the entry in the store, if not it
     /// does not change.
-    pub fn rename_file<K, P>(&mut self, recipe_id: K, new_name: P) -> Result<(), Error>
+    pub fn rename_file<K, P>(&mut self, recipe_id: K, new_name: P) -> MkdevResult<()>
     where
         K: Into<RecipeId>,
         P: AsRef<Path>,
@@ -102,7 +102,7 @@ impl RecipeStore {
             // permissions. The former is indicative of some kind of larger corruption.
             Error::FsDenied {
                 which: store_path.to_path_buf(),
-                context: Context::Imprint,
+                context: ErrorContext::Imprint,
             }
         })?;
 
@@ -114,7 +114,7 @@ impl RecipeStore {
     ///
     /// This operation is atomic---if the recipe is successfully removed from disk, it is removed
     /// from the manifest. If it can't be removed from disk it remains in the manifest.
-    pub fn delete<K>(&mut self, recipe_id: K) -> Result<PathBuf, Error>
+    pub fn delete<K>(&mut self, recipe_id: K) -> MkdevResult<PathBuf>
     where
         K: Into<RecipeId>,
     {
@@ -126,7 +126,7 @@ impl RecipeStore {
         let entry_path = self.manifest[&query].store_path.clone();
 
         // Delete the corresponding store path.
-        fs::remove_file(&entry_path, Context::Delete)?;
+        fs::remove_file(&entry_path, ErrorContext::Delete)?;
 
         // Remove from the manifest.
         self.manifest
@@ -140,7 +140,7 @@ impl RecipeStore {
     /// After this method is called, it is **not** guaranteed that the manifest contains the
     /// original `recipe_id`, as the new_recipe may have a different derived ID, especially when it
     /// has a different name than the original.
-    pub fn replace<K>(&mut self, recipe_id: K, new_recipe: Recipe) -> Result<(), Error>
+    pub fn replace<K>(&mut self, recipe_id: K, new_recipe: Recipe) -> MkdevResult<()>
     where
         K: Into<RecipeId>,
     {
@@ -167,7 +167,7 @@ impl RecipeStore {
 
         // If there was a different starting file, we remove it.
         if cleanup {
-            fs::remove_file(&current_store_path, Context::Imprint)?;
+            fs::remove_file(&current_store_path, ErrorContext::Imprint)?;
             // If the paths were different, so was the ID. The stale ID must be removed.
             _ = self
                 .manifest
@@ -198,7 +198,7 @@ impl RecipeStore {
     /// Fully synchronise the store by reconstructing it from scratch.
     ///
     /// This function intentionally discards paths that have invalid recipe data.
-    pub fn synchronise(&mut self) -> Result<(), Error> {
+    pub fn synchronise(&mut self) -> MkdevResult<()> {
         self.synchronise_with_handler(|_| ())
     }
 
@@ -207,7 +207,7 @@ impl RecipeStore {
     /// There may be some errors if this function returns [`Ok`], particularly if an indexed path
     /// does not contain valid recipe data. For each such failure, the error is propagated to the
     /// provided handler for call-site-specific error handling.
-    pub fn synchronise_with_handler(&mut self, err_handler: impl Fn(Error)) -> Result<(), Error> {
+    pub fn synchronise_with_handler(&mut self, err_handler: impl Fn(Error)) -> MkdevResult<()> {
         let (new_self, errs) = Self::gather_dirs(&self.indices)?;
 
         *self = new_self;

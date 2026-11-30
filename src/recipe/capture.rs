@@ -15,7 +15,7 @@
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 //! Functions for capturing recipes from the local environment.
-use crate::error::{Context, Error};
+use crate::error::{Error, ErrorContext, MkdevResult};
 use crate::fs;
 use crate::recipe::RecipeItem;
 use crate::warning;
@@ -24,11 +24,12 @@ use std::path::{Path, PathBuf};
 
 use ignore::overrides::OverrideBuilder;
 use ignore::{Walk, WalkBuilder};
+use rust_i18n::t;
 
 /// Create a [`Vec`] of [`RecipeItem`] based on the contents of the provided path.
 ///
 /// Some files are excluded, see [`CaptureOpts`]. For details, see [`ignore::Walk`].
-pub fn capture_contents<P>(root: P) -> Result<Vec<RecipeItem>, Error>
+pub fn capture_contents<P>(root: P) -> MkdevResult<Vec<RecipeItem>>
 where
     P: AsRef<Path>,
 {
@@ -44,7 +45,7 @@ where
 ///
 /// The directory, as well as the types of filters to apply, are specified via the `opts` parameter.
 /// For details, see [`CaptureOpts`].
-pub fn capture_contents_with(opts: CaptureOpts) -> Result<Vec<RecipeItem>, Error> {
+pub fn capture_contents_with(opts: CaptureOpts) -> MkdevResult<Vec<RecipeItem>> {
     let root = opts.root.clone();
     let walk = Walk::try_from(opts)?;
 
@@ -62,13 +63,12 @@ pub fn capture_contents_with(opts: CaptureOpts) -> Result<Vec<RecipeItem>, Error
                 data if data.is_dir() => Some(Ok(RecipeItem::dir(path))),
                 // This line will need to break if we can't read the contents of path to a string
                 data if data.is_file() => {
-                    let try_init = fs::read_to_string(root.join(&path), Context::Imprint)
+                    let try_init = fs::read_to_string(root.join(&path), ErrorContext::Imprint)
                         .map(|content| RecipeItem::file(path.clone(), content));
 
                     match try_init {
                         Err(Error::NotUTF8 { .. }) => {
-                            // TODO: localise
-                            warning!("skipping non-UTF8 path '{}'", path.display());
+                            warning!("{}", t!("warnings.skip_non_utf8", path => path.display()));
                             None
                         }
                         result => Some(result),

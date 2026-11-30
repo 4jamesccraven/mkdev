@@ -22,7 +22,7 @@ use super::MkdevCommand;
 
 use crate::cli::completion::recipe_completer;
 use crate::config::Config;
-use crate::error::Error;
+use crate::error::MkdevResult;
 use crate::recipe::content::{File, RecipeItem};
 use crate::recipe::instantiate::{InstantiateOpts, OnConflict, instantiate_contents};
 use crate::recipe::{Recipe, RecipeStore};
@@ -76,12 +76,12 @@ pub struct Evoke {
 }
 
 impl MkdevCommand for Evoke {
-    fn execute(self, store: RecipeStore) -> Result<(), Error> {
+    fn execute(self, store: RecipeStore) -> MkdevResult<()> {
         evoke_command(self, store)
     }
 }
 
-pub fn evoke_command(args: Evoke, store: RecipeStore) -> Result<(), Error> {
+pub fn evoke_command(args: Evoke, store: RecipeStore) -> MkdevResult<()> {
     // Determine what goes in the `mk::name` substitution.
     let project_name = match args.name {
         Some(ref name) => name.clone(),
@@ -170,7 +170,7 @@ fn run_shell(cmd: &str) -> Option<String> {
 }
 
 /// Initialises the evocation resolver.
-fn init_resolver<P>(name: &str, dir: P) -> Result<ReplaceFmt, Error>
+fn init_resolver<P>(name: &str, dir: P) -> MkdevResult<ReplaceFmt>
 where
     P: AsRef<Path>,
 {

@@ -18,9 +18,10 @@
 use super::*;
 
 use crate::cli::style::mkdev_pb_style;
+use crate::error::MkdevResult;
 use crate::gz;
 use crate::store::StoreBackup;
-use crate::{error::Context, fs};
+use crate::{error::ErrorContext, fs};
 
 use std::path::PathBuf;
 
@@ -46,13 +47,13 @@ pub struct Import {
 }
 
 impl MkdevCommand for Import {
-    fn execute(self, store: RecipeStore) -> Result<(), Error> {
+    fn execute(self, store: RecipeStore) -> MkdevResult<()> {
         import_command(self, store)
     }
 }
 
-pub fn import_command(args: Import, mut store: RecipeStore) -> Result<(), Error> {
-    let gz_bytes = fs::read(&args.input, Context::Backup)?;
+pub fn import_command(args: Import, mut store: RecipeStore) -> MkdevResult<()> {
+    let gz_bytes = fs::read(&args.input, ErrorContext::Backup)?;
     let tar_bytes = gz::decode_bytes(&gz_bytes)?;
 
     if args.validate {

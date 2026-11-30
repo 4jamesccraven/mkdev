@@ -86,6 +86,10 @@ exclude = "imprint: invalid value for flag `--exclude`"
 # Interactive Mode
 not_tty = "the input device is not a TTY"
 interrupted = "operation was interrupted"
+# Backups
+no_archive_manifest = "archive missing required '%{manifest}'"
+orphaned_archive_member = "archive member '%{path}' has no parent directory"
+invalid_archive_index = "index %{index} parsed from '%{path} is not in the archive manifest"
 # (De)serialisation
 deserialise = "deserialization error: could not deserialize data (while %{context})"
 serialise = "serialization error: could not serialize data (while %{context})"
@@ -100,6 +104,7 @@ child_failed_unknown = "child failed with unknown exit status"
 # Filesystem
 fs_denied = "permission denied: could not access %{which} (while %{context})"
 not_utf8 = "%{file} is not valid UTF-8"
+no_file_name = "encountered file with no name component"
 # Other (not part of the Error enum)
 no_cwd = "the current directory does not exist"
 evoke = "could not build `%{recipe}` in '%{target}'"
@@ -110,6 +115,7 @@ invalid_recipe = "%{path} is not a valid recipe"
 storage_full = "storage full: could not write %{what}"
 subcommand_suppressed = "subcommand suppressed by one or more flags"
 toml_all = "the above is not a list of valid recipe files---do not attempt to deserialize it"
+skip_non_utf8 = "skipping non-UTF8 path '%{path}'"
 
 [subject] # See errors.invalid
 recipe = "recipe"

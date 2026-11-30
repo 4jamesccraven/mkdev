@@ -15,26 +15,46 @@
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 //! The error type for mkdev.
+use crate::borked;
 use std::io;
 use std::path::PathBuf;
 
 use rust_i18n::t;
 
-#[derive(Debug)]
+pub type MkdevResult<T> = Result<T, Error>;
+
+/// Monolithic error type for mkdev.
+#[derive(Debug, thiserror::Error)]
 pub enum Error {
     // ------------------------------------------------------------
     //  Recipe Resolution
     // ------------------------------------------------------------
     /// Recipe(s) were not specified.
-    NoneSpecified { subject: Subject },
+    #[error("{}", t!("errors.none_specified", subject => .subject))]
+    NoneSpecified { subject: String },
 
     /// The value is invalid in the context it was received.
+    #[error(
+        "{}{}",
+        t!("errors.invalid", subject => .subject),
+        if let Some(eg) = .examples && !eg.is_empty() {
+            format!(":\n{}", eg.join("\n"))
+        } else {
+            String::new()
+        }
+    )]
     Invalid {
-        subject: Subject,
+        subject: String,
         examples: Option<Vec<String>>,
     },
 
     /// The query does not uniquely identify a single recipe.
+    #[error(
+        "{} '{}' ({})",
+        t!("errors.ambiguous"),
+        .query,
+        .possibilities.join(", "),
+    )]
     AmbiguousShortRecipe {
         query: String,
         possibilities: Vec<String>,
@@ -44,243 +64,127 @@ pub enum Error {
     //  CLI Mode
     // ------------------------------------------------------------
     /// The action would be destructive.
+    #[error("{}", t!("errors.destruction", name => .name))]
     DestructiveAction { name: String },
 
     /// The user-defined exclude arguments were malformed.
     ///
     /// Note: this is effectively an ignore error, which is itself effectively an IO error.
+    #[error("{}: {}", t!("errors.exclude"), .cause)]
     Exclude { cause: String },
 
     // ------------------------------------------------------------
     //  Interactive Mode
     // ------------------------------------------------------------
     /// The input device was not a TTY (during interactive mode).
+    #[error("{}", t!("errors.not_tty"))]
     NotTTY,
 
     /// The user canceled an interactive process.
+    #[error("{}", t!("errors.interrupted"))]
     InteractiveCancelled,
+
+    // ------------------------------------------------------------
+    //  Backup Archive Validation
+    // ------------------------------------------------------------
+    /// A backup archive has no manifest payload.
+    #[error(
+        "{}",
+        t!("errors.no_archive_manifest", manifest => crate::store::backup::MANIFEST_FILE)
+    )]
+    NoArchiveManifest,
+
+    /// A pseudo-path in a backup archive has no parent directory.
+    #[error("{}", t!("errors.orphaned_archive_member", path => .0.display()))]
+    OrphanedArchiveMember(PathBuf),
+
+    /// A pseudo-path in a backup archive has a parent index which does not correspond to any known
+    /// parent.
+    #[error(
+        "{}",
+        t!(
+            "errors.invalid_archive_index",
+            index => .parsed_index,
+            path => .pseudo_path.display()
+        )
+    )]
+    InvalidArchiveIndex {
+        parsed_index: u32,
+        pseudo_path: PathBuf,
+    },
 
     // ------------------------------------------------------------
     //  (De)serialisation
     // ------------------------------------------------------------
     /// The value failed to serialise.
-    Serialisation { cause: String, context: Context },
+    #[error("{}\n{}", t!("errors.serialise", context => .context), .cause)]
+    Serialisation {
+        cause: String,
+        context: ErrorContext,
+    },
 
     /// The value failed to deserialise.
-    Deserialisation { cause: String, context: Context },
+    #[error("{}\n{}", t!("errors.deserialise", context => .context), .cause)]
+    Deserialisation {
+        cause: String,
+        context: ErrorContext,
+    },
 
     // ------------------------------------------------------------
     //  Compression
     // ------------------------------------------------------------
     /// Could not compress something.
+    #[error("{}", t!("errors.compression_failure", cause => .0))]
     CompressionFailure(std::io::Error),
 
     // ------------------------------------------------------------
     //  Child Processes
     // ------------------------------------------------------------
     /// Could not spawn the child process.
+    #[error("{}:\n{}", t!("errors.spawn_failure", what => .what), .why)]
     SpawnFailure { what: String, why: io::Error },
 
     /// Could not write to child process.
+    #[error("{}:\n{}", t!("errors.pipe_failure"), .why)]
     PipeFailure { why: io::Error },
 
     /// Could not collect child exit status.
+    #[error("{}:\n{}", t!("errors.wait_failure"), .why)]
     WaitFailure { why: io::Error },
 
     /// Child exited with a non-zero status.
+    #[error(
+        "{}",
+        match .code {
+            Some(code) => format!("{}: {}", t!("errors.child_failed_with"), code),
+            None => t!("errors.child_failed_unknown").into_owned(),
+        }
+    )]
     UnsuccessfulChild { code: Option<i32> },
 
     // ------------------------------------------------------------
     //  Filesystem
     // ------------------------------------------------------------
     /// The filesystem operation lacked the necessary privileges to complete.
-    FsDenied { which: PathBuf, context: Context },
+    #[error("{}", t!("errors.fs_denied", which => .which.display(), context => .context))]
+    FsDenied {
+        which: PathBuf,
+        context: ErrorContext,
+    },
 
     /// The file's contents were not UTF-8 encoded.
+    #[error("{}", t!("errors.not_utf8", file => .which.display()))]
     NotUTF8 { which: PathBuf },
-}
 
-impl std::error::Error for Error {}
-impl std::fmt::Display for Error {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        match self {
-            // Recipe Resolution
-            Error::NoneSpecified { subject } => {
-                write!(f, "{}", t!("errors.none_specified", subject => subject))
-            }
-            Error::Invalid { subject, examples } => {
-                let base = t!("errors.invalid", subject => subject);
-                match examples.as_deref() {
-                    Some(eg) => {
-                        write!(
-                            f,
-                            "{base}:{}{}",
-                            if eg.len() > 1 { "\n" } else { " " },
-                            eg.join("\n")
-                        )
-                    }
-                    None => {
-                        write!(f, "{base}")
-                    }
-                }
-            }
-            Error::AmbiguousShortRecipe {
-                query,
-                possibilities,
-            } => {
-                let ps = possibilities.join(", ");
-                write!(f, "{} '{query}' ({ps})", t!("errors.ambiguous"))
-            }
-            // CLI Mode
-            Error::DestructiveAction { name } => {
-                write!(f, "{}", t!("errors.destruction", name => name))
-            }
-            Error::Exclude { cause } => {
-                write!(f, "{}: {cause}", t!("errors.exclude"))
-            }
-            // Interactive Mode
-            Error::NotTTY => write!(f, "{}", t!("errors.not_tty")),
-            Error::InteractiveCancelled => write!(f, "{}", t!("errors.interrupted")),
-            // Serde
-            Error::Serialisation { cause, context } => {
-                write!(f, "{}\n{cause}", t!("errors.serialise", context => context))
-            }
-            Error::Deserialisation { cause, context } => {
-                write!(
-                    f,
-                    "{}\n{cause}",
-                    t!("errors.deserialise", context => context)
-                )
-            }
-            // Compression
-            Error::CompressionFailure(cause) => {
-                write!(f, "{}", t!("errors.compression_failure", cause => cause))
-            }
-            // Children
-            Error::SpawnFailure { what, why } => {
-                write!(f, "{}:\n{}", t!("errors.spawn_failure", what => what), why)
-            }
-            Error::PipeFailure { why } => write!(f, "{}:\n{}", t!("errors.pipe_failure"), why),
-            Error::WaitFailure { why } => write!(f, "{}:\n{}", t!("errors.wait_failure"), why),
-            Error::UnsuccessfulChild { code } => match code {
-                Some(code) => write!(f, "{}: {}", t!("errors.child_failed_with"), code),
-                None => write!(f, "{}", t!("errors.child_failed_unknown")),
-            },
-            // FS
-            Error::FsDenied { which, context } => write!(
-                f,
-                "{}",
-                t!("errors.fs_denied", which => which.to_string_lossy(), context => context),
-            ),
-            Error::NotUTF8 { which } => write!(
-                f,
-                "{}",
-                t!("errors.not_utf8", file => which.to_string_lossy())
-            ),
-        }
-    }
-}
+    /// The file's name was empty or `..`.
+    #[error("{}", t!("errors.no_file_name"))]
+    NoFileName,
 
-/// A context for more generic error types.
-#[derive(Clone, Copy, Debug)]
-pub enum Context {
-    /// while importing or exporting a backup
-    Backup,
-    /// While loading the config
-    Config,
-    /// While deleting a recipe
-    Delete,
-    /// While instantiating a recipe
-    Evoke,
-    /// While loading a recipe or something related to it
-    Gather,
-    /// While creating a new recipe
-    Imprint,
-    /// While generating a man page
-    Man,
-    /// While working with a temporary file
-    Tempfile,
-}
-
-impl std::fmt::Display for Context {
-    #[rustfmt::skip]
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        write!(
-            f,
-            "{}",
-            match self {
-                Context::Backup   => t!("contexts.backup"),
-                Context::Config   => t!("contexts.config"),
-                Context::Delete   => t!("contexts.delete"),
-                Context::Evoke    => t!("contexts.evoke"),
-                Context::Gather   => t!("contexts.gather"),
-                Context::Imprint  => t!("contexts.imprint"),
-                Context::Man      => t!("contexts.man"),
-                Context::Tempfile => t!("contexts.tempfile"),
-            }
-        )
-    }
-}
-
-/// A subject for the Invalid and NoneSpecified error types.
-#[derive(Clone, Copy, Debug)]
-pub enum Subject {
-    Recipe,
-    Recipes,
-    Index,
-}
-
-impl Subject {
-    /// Gets the correct plurality from a count.
-    ///
-    /// Panics if 0 is passed.
-    pub fn from_recipe_count(count: usize) -> Self {
-        match count {
-            1 => Self::Recipe,
-            0 | 2.. => Self::Recipes,
-        }
-    }
-}
-
-impl std::fmt::Display for Subject {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        write!(
-            f,
-            "{}",
-            match self {
-                Self::Recipe => t!("subject.recipe"),
-                Self::Recipes => t!("subject.recipes"),
-                Self::Index => t!("subject.index"),
-            }
-        )
-    }
-}
-
-/// Print a warning to stderr.
-#[macro_export]
-macro_rules! warning {
-    ($($arg:tt)*) => {{
-        use colored::Colorize;
-        eprintln!("{} {}", "[ warning ]".yellow(), format_args!($($arg)*));
-    }};
-}
-
-/// Print an error message and exit the program early.
-#[macro_export]
-macro_rules! die {
-    ($($arg:tt)*) => {{
-        use colored::Colorize;
-        eprintln!("{} {}", "[  error  ]".red(), format_args!($($arg)*));
-        std::process::exit(1);
-    }};
-}
-
-/// For use when an unresolvable, unexpected error occurs.
-#[macro_export]
-macro_rules! borked {
-    ($err:expr) => {{
-        $crate::die!("{} unexpected error: please make an issue at https://github.com/4jamesccraven/mkdev !!\n{}", $crate::ctx!(""), $err);
-    }};
+    // ------------------------------------------------------------
+    //  Miscellaneous
+    // ------------------------------------------------------------
+    #[error(transparent)]
+    ParseInt(#[from] std::num::ParseIntError),
 }
 
 impl From<ignore::Error> for Error {
@@ -299,5 +203,46 @@ impl From<inquire::error::InquireError> for Error {
             inquire::InquireError::OperationInterrupted => Error::InteractiveCancelled,
             _ => borked!(value),
         }
+    }
+}
+
+/// A context for more generic error types.
+#[derive(Clone, Copy, Debug)]
+pub enum ErrorContext {
+    /// while importing or exporting a backup
+    Backup,
+    /// While loading the config
+    Config,
+    /// While deleting a recipe
+    Delete,
+    /// While instantiating a recipe
+    Evoke,
+    /// While loading a recipe or something related to it
+    Gather,
+    /// While creating a new recipe
+    Imprint,
+    /// While generating a man page
+    Man,
+    /// While working with a temporary file
+    Tempfile,
+}
+
+impl std::fmt::Display for ErrorContext {
+    #[rustfmt::skip]
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(
+            f,
+            "{}",
+            match self {
+                ErrorContext::Backup   => t!("contexts.backup"),
+                ErrorContext::Config   => t!("contexts.config"),
+                ErrorContext::Delete   => t!("contexts.delete"),
+                ErrorContext::Evoke    => t!("contexts.evoke"),
+                ErrorContext::Gather   => t!("contexts.gather"),
+                ErrorContext::Imprint  => t!("contexts.imprint"),
+                ErrorContext::Man      => t!("contexts.man"),
+                ErrorContext::Tempfile => t!("contexts.tempfile"),
+            }
+        )
     }
 }

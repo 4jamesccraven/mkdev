@@ -18,7 +18,7 @@
 mod man5;
 
 use crate::cli::{Cli, SubcommandType};
-use crate::error::{Context, Error};
+use crate::error::{Error, ErrorContext, MkdevResult};
 use crate::fs;
 
 use std::boxed::Box;
@@ -99,7 +99,7 @@ impl MkdevMan {
     }
 
     /// Display the man page to the user.
-    pub fn open(&self) -> Result<(), Error> {
+    pub fn open(&self) -> MkdevResult<()> {
         use std::process::{Command, Stdio};
 
         let bytes = self.to_bytes();
@@ -137,21 +137,21 @@ impl MkdevMan {
     }
 
     /// Writes all man pages to the provided directory.
-    pub fn write_all(dir: impl AsRef<Path>) -> Result<(), Error> {
+    pub fn write_all(dir: impl AsRef<Path>) -> MkdevResult<()> {
         // Ensure the path exists.
         let path = dir.as_ref();
-        fs::create_dir_all(path, Context::Man)?;
+        fs::create_dir_all(path, ErrorContext::Man)?;
 
         Self::all().try_for_each(|manpage| manpage.write_in(path))
     }
 
     /// Write the man page to its default file in the provided directory.
-    pub fn write_in<P>(&self, dir: P) -> Result<(), Error>
+    pub fn write_in<P>(&self, dir: P) -> MkdevResult<()>
     where
         P: AsRef<Path>,
     {
         let path = dir.as_ref().join(&self.file_name);
-        let file = fs::file_create(&path, Context::Man)?;
+        let file = fs::file_create(&path, ErrorContext::Man)?;
 
         let mut writer = BufWriter::new(file);
 
@@ -160,7 +160,7 @@ impl MkdevMan {
             .map_err(|e| match e.kind() {
                 ErrorKind::PermissionDenied => Error::FsDenied {
                     which: path.clone(),
-                    context: Context::Man,
+                    context: ErrorContext::Man,
                 },
                 ErrorKind::StorageFull => {
                     let what: PathBuf = path.clone();

@@ -36,11 +36,12 @@ pub use info::*;
 pub use list::*;
 pub use store::*;
 
-use crate::{error::Error, recipe::RecipeStore};
+use crate::error::MkdevResult;
+use crate::recipe::RecipeStore;
 
 /// A trait that represents a command to be run against a [`RecipeStore`].
 ///
 /// This enforces the type signature of the command, ensuring uniformity.
 pub trait MkdevCommand {
-    fn execute(self, store: RecipeStore) -> Result<(), Error>;
+    fn execute(self, store: RecipeStore) -> MkdevResult<()>;
 }

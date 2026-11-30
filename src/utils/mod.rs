@@ -17,6 +17,7 @@
 //! A collection of miscellaneous utilities.
 pub mod config;
 pub mod error;
+pub mod error_macros;
 pub mod fs;
 pub mod gz;
 pub mod man;
@@ -37,8 +38,7 @@ macro_rules! set_if_changed {
     };
 }
 
-// docs only
-#[expect(unused)]
+#[expect(unused, reason = "docs only")]
 use crate::recipe::{RecipeId, RecipeStore};
 
 /// Given a [`RecipeId`] and a [`RecipeStore`], determine if said recipe is externally managed
@@ -63,8 +63,7 @@ macro_rules! ctx {
     };
 }
 
-// docs only
-#[expect(unused)]
+#[expect(unused, reason = "docs only")]
 use documented::DocumentedFields;
 
 /// Render the help doc for a Structs field with html entities decoded.
