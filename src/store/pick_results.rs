@@ -19,7 +19,7 @@
 //! This `struct` is created by various 'pick' methods on the store.
 use super::model::ManifestEntry;
 
-use crate::recipe::{Recipe, RecipeId};
+use crate::recipe::{Recipe, RecipeId, RecipeKind};
 
 use std::path::Path;
 
@@ -50,6 +50,12 @@ impl<'a> PickResults<'a> {
     /// Creates an iterator over the IDs resulting from the pick, converted to Strings.
     pub fn id_strings(self) -> impl Iterator<Item = &'a String> {
         self.recipes().map(|r| &r.name)
+    }
+
+    /// Creates an iterator over the kinds of recipes in the store. Useful for high-level
+    /// statistics.
+    pub fn kinds(self) -> impl Iterator<Item = RecipeKind> {
+        self.map(|m| m.kind)
     }
 }
 

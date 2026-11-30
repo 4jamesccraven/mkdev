@@ -28,7 +28,7 @@ use serde::{Deserialize, Serialize};
 pub const RECIPE_VERSION_MAX: u8 = 2;
 
 /// Represents the backing format of a recipe, accessible via [`RecipeStore`] entries.
-#[derive(Clone, Debug)]
+#[derive(Copy, Clone, Debug)]
 #[non_exhaustive]
 pub enum RecipeKind {
     /// A declarative recipe that is created by deserialising something with serde.
