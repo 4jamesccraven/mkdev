@@ -18,6 +18,7 @@
 use super::RecipeItem;
 
 use crate::recipe::Language;
+use crate::utils::parse_hex_colour;
 
 use std::collections::HashMap;
 
@@ -78,17 +79,4 @@ pub fn language_for(item: &RecipeItem) -> Option<Language> {
     } else {
         None
     }
-}
-
-/// Parse a hexadecimal string with a leading '#' into a tuple of [`u8`]s
-pub fn parse_hex_colour<S>(colour_str: S) -> Option<(u8, u8, u8)>
-where
-    S: AsRef<str>,
-{
-    let s = colour_str.as_ref().strip_prefix('#')?;
-    Some((
-        u8::from_str_radix(&s[0..2], 16).ok()?,
-        u8::from_str_radix(&s[2..4], 16).ok()?,
-        u8::from_str_radix(&s[4..6], 16).ok()?,
-    ))
 }

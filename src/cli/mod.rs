@@ -20,4 +20,4 @@ pub mod completion;
 pub mod style;
 
 pub use args::*;
-pub use style::MKDEV_ACCENT;
+pub use style::MKDEV_ACCENT_RGB;
