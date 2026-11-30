@@ -21,6 +21,7 @@ use super::*;
 
 use std::fmt::Display;
 
+use colored::Colorize;
 use rust_i18n::t;
 
 #[derive(Parser, Debug)]
@@ -70,6 +71,14 @@ pub fn scry_command(args: Scry, store: RecipeStore) -> MkdevResult<()> {
             label: t!("general.path").to_string(),
             value: format!("{}", entry.store_path.as_path().display()),
         }],
+        vec![StatField {
+            label: "ID".to_string(),
+            value: id.to_string(),
+        }],
+        vec![StatField {
+            label: "Format".to_string(),
+            value: format!("{}", entry.kind),
+        }],
         vec![
             StatField {
                 label: t!("general.size").to_string(),
@@ -80,10 +89,6 @@ pub fn scry_command(args: Scry, store: RecipeStore) -> MkdevResult<()> {
                 value: is_external,
             },
         ],
-        vec![StatField {
-            label: "ID".into(),
-            value: id.to_string(),
-        }],
         vec![
             StatField {
                 label: t!("general.files").to_string(),
@@ -111,10 +116,19 @@ pub fn scry_command(args: Scry, store: RecipeStore) -> MkdevResult<()> {
     for row in rows {
         // Align key of first field in row only.
         if let Some((first, rest)) = row.split_first() {
-            print!("{:>label_width$}: {} ", first.label, first.value);
+            print!(
+                "{}{}: {} ",
+                " ".repeat(label_width - first.label.len()),
+                first.label.bold().dimmed(),
+                first.value,
+            );
 
             for field in rest {
-                print!("{}: {} ", field.label, field.value);
+                print!(
+                    "{}: {} ", //.
+                    field.label.bold().dimmed(),
+                    field.value,
+                );
             }
         }
         println!();

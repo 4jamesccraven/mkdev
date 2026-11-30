@@ -98,8 +98,9 @@ impl ValueEnum for InfoItem {
                     SubcommandType::Delete => "Man page for 'mk delete'",
                     SubcommandType::List => "Man page for 'mk list'",
                     SubcommandType::Alter => "Man page for 'mk alter'",
-                    SubcommandType::Store => "Man page for 'mk store'",
                     SubcommandType::Examine => "Man page for 'mk examine'",
+                    SubcommandType::Scry => "Man page for 'mk scry'",
+                    SubcommandType::Store => "Man page for 'mk store'",
                     SubcommandType::Info => "Man page for 'mk info'",
                 };
 

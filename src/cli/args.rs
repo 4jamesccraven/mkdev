@@ -17,6 +17,7 @@
 //! Top-level parser for all of mkdev's commands.
 use super::style::mkdev_cli_style;
 
+use crate::commands::scry::Scry;
 #[expect(unused)]
 use crate::commands::{self, *};
 use crate::config::{Config, MKDEV_CONFIG_VAR};
@@ -134,6 +135,7 @@ impl Cli {
                 Commands::List(args) => args.execute(store),
                 Commands::Alter(args) => args.execute(store),
                 Commands::Examine(args) => args.execute(store),
+                Commands::Scry(args) => args.execute(store),
                 Commands::Store(args) => args.execute(store),
                 Commands::Info(args) => args.execute(store),
             },
@@ -165,7 +167,7 @@ impl Cli {
 #[strum_discriminants(doc = "The name of a subcommand")]
 pub enum Commands {
     #[command(
-        about = "Build recipes   ",
+        about = "Build recipes      ",
         long_about = "Evocation is the process of instantiating a recipe. Recipe contents are \
             replicated in the current directory (by default), and substitutions are applied. ",
         visible_aliases = ["e", "build"],
@@ -175,7 +177,7 @@ pub enum Commands {
     Evoke(Evoke),
 
     #[command(
-        about = "Define recipes  ",
+        about = "Define recipes     ",
         long_about = "Imprinting is the process of defining a recipe. `mkdev` traverses the \
             current directory to collect files and directories, and serializes them in the \
             mkdev store. ",
@@ -184,14 +186,14 @@ pub enum Commands {
     Imprint(Imprint),
 
     #[command(
-        about = "Delete recipes  ",
+        about = "Delete recipes     ",
         long_about = "Delete any number of recipes by ID or by namespace.",
         visible_aliases = ["remove", "rm"])
     ]
     Delete(Delete),
 
     #[command(
-        about = "List recipes    ",
+        about = "List recipes       ",
         long_about = "Display stored recipes in various formats. By default, all recipes are \
             listed with a short summary, grouped by namespace. Listing a single recipe shows its \
             contents instead.",
@@ -200,7 +202,7 @@ pub enum Commands {
     List(List),
 
     #[command(
-        about = "Edit recipes    ",
+        about = "Edit recipes       ",
         long_about = "Launches an interactive editor for the provided recipe. File contents are \
             edited in the user's default $EDITOR.",
         visible_aliases = ["edit"])
@@ -208,7 +210,7 @@ pub enum Commands {
     Alter(Alter),
 
     #[command(
-        about = "View raw recipes",
+        about = "View raw recipes   ",
         long_about = "Display raw recipe files in the store. This is useful for inspecting recipes \
             do not conform to the latest recipe version or may otherwise appear differently when \
             viewed with `mk list`.",
@@ -218,14 +220,21 @@ pub enum Commands {
     Examine(Examine),
 
     #[command(
-        about = "Store Management",
+        about = "Recipe file details",
+        long_about = "List filesystem details and basic metadata about a recipe.",
+        visible_aliases = ["stat"],
+    )]
+    Scry(Scry),
+
+    #[command(
+        about = "Store management   ",
         long_about = "Low level interface for querying and working with the mkdev store.",
         visible_aliases = ["st"]
     )]
     Store(Store),
 
     #[command(
-        about = "Help & reference",
+        about = "Help & reference   ",
         long_about = "Display man pages and other documentation. The man program is required for \
             all man pages.",
         visible_aliases = ["help"],
