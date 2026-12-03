@@ -22,7 +22,6 @@ use super::*;
 use std::fmt::Display;
 
 use colored::Colorize;
-use rust_i18n::t;
 
 #[derive(Parser, Debug)]
 pub struct Scry {
@@ -56,19 +55,12 @@ pub fn scry_command(args: Scry, store: RecipeStore) -> MkdevResult<()> {
         .collect::<Vec<_>>()
         .join(", ");
     // Whether the recipe is externally managed.
-    let is_external = DisplayQuestion(store.is_external(id).map(|yes| {
-        if yes {
-            t!("general.yes")
-        } else {
-            t!("general.no")
-        }
-    }))
-    .to_string();
+    let is_external = DisplayQuestion(store.is_external(id)).to_string();
 
     // Group in rows.
     let rows = [
         vec![StatField {
-            label: t!("general.path").to_string(),
+            label: "PATH".to_string(),
             value: format!("{}", entry.store_path.as_path().display()),
         }],
         vec![StatField {
@@ -76,31 +68,31 @@ pub fn scry_command(args: Scry, store: RecipeStore) -> MkdevResult<()> {
             value: id.to_string(),
         }],
         vec![StatField {
-            label: "Format".to_string(),
+            label: "FORMAT".to_string(),
             value: format!("{}", entry.kind),
         }],
         vec![
             StatField {
-                label: t!("general.size").to_string(),
+                label: "SIZE".to_string(),
                 value: size.to_string(),
             },
             StatField {
-                label: t!("general.external").to_string(),
+                label: "EXTERNAL".to_string(),
                 value: is_external,
             },
         ],
         vec![
             StatField {
-                label: t!("general.files").to_string(),
+                label: "FILES".to_string(),
                 value: format!("{files:<10}"),
             },
             StatField {
-                label: t!("general.directories").to_string(),
+                label: "DIRS".to_string(),
                 value: format!("{dirs:<10}"),
             },
         ],
         vec![StatField {
-            label: "Langs".to_string(),
+            label: "LANGS".to_string(),
             value: langs,
         }],
     ];
