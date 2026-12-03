@@ -35,7 +35,7 @@
 //! ```
 pub mod backup;
 mod inspect;
-mod model;
+pub mod model;
 mod mutate;
 mod pick;
 mod pick_results;
@@ -44,4 +44,5 @@ mod pick_results;
 use crate::recipe::Recipe;
 
 pub use backup::StoreBackup;
+pub use inspect::EntryStat;
 pub use model::RecipeStore;

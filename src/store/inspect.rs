@@ -18,6 +18,8 @@
 //!
 //! These functions go beyond simple querying and do transformations to gather raw, low-level info
 //! about a user's recipes.
+use std::path::PathBuf;
+
 use super::RecipeStore;
 
 use crate::error::{Error, ErrorContext, MkdevResult};
@@ -72,6 +74,42 @@ impl RecipeStore {
     // ------------------------------------------------------------
     //  Metadata Accessors
     // ------------------------------------------------------------
+
+    /// Collects a large array of metadata about an entry to be displayed with `mk store scry`.
+    ///
+    /// An error is only returned if the provided [`RecipeId`] is not in the store. See
+    /// [`RecipeStore::pick_raw`] for details.
+    pub fn stat(&self, recipe_id: &RecipeId) -> MkdevResult<EntryStat> {
+        let key = self.pick_raw(recipe_id)?;
+
+        let path = self.manifest[&key].store_path.clone();
+        let id = key.clone();
+        let format = self.manifest[&key].kind;
+        let size = self.file_len(&key);
+        let external = self.is_external(&key);
+        let (files, dirs) = self
+            .content_breakdown(&key)
+            .expect("only is None with invalid RecipeID");
+        let langs = self
+            .recipe_langs(&key)
+            .expect("only is None with invalid Recipe Id")
+            .iter()
+            .cloned()
+            .collect();
+
+        let stat = EntryStat {
+            path,
+            id,
+            format,
+            size,
+            external,
+            files,
+            dirs,
+            langs,
+        };
+
+        Ok(stat)
+    }
 
     /// Returns the size of the recipe file in bytes.
     ///
@@ -163,5 +201,36 @@ impl RecipeStore {
         };
 
         Ok(is_modern)
+    }
+}
+
+#[expect(unused, reason = "docs only")]
+use super::model::ManifestEntry;
+
+/// A collection of metadata about a [`ManifestEntry`]
+#[derive(Debug, serde::Serialize)]
+pub struct EntryStat {
+    /// The store path to the recipe
+    pub path: PathBuf,
+    /// The id of the recipe.
+    pub id: RecipeId,
+    /// The backing format of the recipe.
+    pub format: RecipeKind,
+    /// The size of the recipe file.
+    pub size: Option<u64>,
+    /// Whether the recipe.
+    pub external: Option<bool>,
+    /// The number of file [`RecipeItem`]s in the recipe.
+    pub files: usize,
+    /// The number of directory [`RecipeItem`]s in the recipe.
+    pub dirs: usize,
+    /// The list of languages associated with the entry.
+    pub langs: Vec<Language>,
+}
+
+impl EntryStat {
+    /// Renders the stat object with output akin to `gstat`.
+    pub fn render_stat(&self) -> String {
+        crate::presentation::render_stat(self)
     }
 }

@@ -42,6 +42,14 @@ pub enum RecipeKind {
     },
 }
 
+impl Default for RecipeKind {
+    fn default() -> Self {
+        Self::DeclarativeSerde {
+            version: RECIPE_VERSION_MAX,
+        }
+    }
+}
+
 impl std::fmt::Display for RecipeKind {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
@@ -50,11 +58,12 @@ impl std::fmt::Display for RecipeKind {
     }
 }
 
-impl Default for RecipeKind {
-    fn default() -> Self {
-        Self::DeclarativeSerde {
-            version: RECIPE_VERSION_MAX,
-        }
+impl Serialize for RecipeKind {
+    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        serializer.serialize_str(&self.to_string())
     }
 }
 
