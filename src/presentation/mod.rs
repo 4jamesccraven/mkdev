@@ -20,9 +20,25 @@ mod format_aliases;
 mod format_config;
 mod output_format;
 mod recipe_list;
+mod render_stat;
 
 pub use content_tree::recipe_treefmt;
 pub use format_aliases::format_aliases;
 pub use format_config::FormatConfig;
 pub use output_format::OutputFormat;
 pub use recipe_list::format_recipe_list;
+pub use render_stat::render_stat;
+
+use std::fmt::Display;
+
+/// A helper that displays an option as "??" when it is [`None`].
+pub struct DisplayQuestion<T>(pub Option<T>);
+
+impl<T: Display> Display for DisplayQuestion<T> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self.0 {
+            Some(ref val) => f.pad(&val.to_string()),
+            None => f.pad("??"),
+        }
+    }
+}

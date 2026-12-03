@@ -25,7 +25,7 @@ use super::Recipe;
 use std::fmt::Display;
 
 use colored::Colorize;
-use serde::{Deserialize, Serialize};
+use serde::{Deserialize, Serialize, ser::SerializeSeq};
 
 // Re-export these here because `detection` doesn't mean much out of context.
 pub use super::detection::{language_for, languages_for};
@@ -43,6 +43,18 @@ impl Display for Language {
             None => write!(f, "{}", self.name),
         }
     }
+}
+
+/// Seriai the name of each [`Language`] as a [`String`].
+pub fn serialise_lang_names<S>(value: &[Language], serialiser: S) -> Result<S::Ok, S::Error>
+where
+    S: serde::Serializer,
+{
+    let mut seq = serialiser.serialize_seq(Some(value.len()))?;
+    for lang in value {
+        seq.serialize_element(&lang.name)?;
+    }
+    seq.end()
 }
 
 /// Backwards compatibility for V1 Language Strings.

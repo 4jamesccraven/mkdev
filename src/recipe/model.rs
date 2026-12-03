@@ -205,7 +205,7 @@ fn canonicalise_with_tree(contents: &[RecipeItem]) -> Vec<RecipeItem> {
 /// A destructured unique identifier for a recipe.
 ///
 /// RecipeIDs are read/parsed from the right.
-#[derive(Clone, Debug, Hash, PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Clone, Debug, Hash, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 pub struct RecipeId {
     /// A custom grouping for a recipe.
     /// Example:
