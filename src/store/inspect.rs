@@ -24,6 +24,7 @@ use super::RecipeStore;
 
 use crate::error::{Error, ErrorContext, MkdevResult};
 use crate::fs;
+use crate::recipe::language::serialise_lang_names;
 use crate::recipe::{Language, RecipeId, RecipeItem, RecipeKind, version};
 
 impl RecipeStore {
@@ -82,20 +83,18 @@ impl RecipeStore {
     pub fn stat(&self, recipe_id: &RecipeId) -> MkdevResult<EntryStat> {
         let key = self.pick_raw(recipe_id)?;
 
-        let path = self.manifest[&key].store_path.clone();
+        let path = self.manifest[key].store_path.clone();
         let id = key.clone();
-        let format = self.manifest[&key].kind;
-        let size = self.file_len(&key);
-        let external = self.is_external(&key);
+        let format = self.manifest[key].kind;
+        let size = self.file_len(key);
+        let external = self.is_external(key);
         let (files, dirs) = self
-            .content_breakdown(&key)
+            .content_breakdown(key)
             .expect("only is None with invalid RecipeID");
         let langs = self
-            .recipe_langs(&key)
+            .recipe_langs(key)
             .expect("only is None with invalid Recipe Id")
-            .iter()
-            .cloned()
-            .collect();
+            .to_vec();
 
         let stat = EntryStat {
             path,
@@ -208,6 +207,12 @@ impl RecipeStore {
 use super::model::ManifestEntry;
 
 /// A collection of metadata about a [`ManifestEntry`]
+///
+/// ## Serialisation
+/// The output of this struct's serialisation is only meant to be consumed by external programs, and
+/// thus discards and simplifies some data. For that reason, round-trip serialisation is
+/// intentionally not implemented. If an application requires that, deserialise the ID and re-run
+/// [`RecipeStore::stat`].
 #[derive(Debug, serde::Serialize)]
 pub struct EntryStat {
     /// The store path to the recipe
@@ -225,6 +230,7 @@ pub struct EntryStat {
     /// The number of directory [`RecipeItem`]s in the recipe.
     pub dirs: usize,
     /// The list of languages associated with the entry.
+    #[serde(serialize_with = "serialise_lang_names")]
     pub langs: Vec<Language>,
 }
 
@@ -232,5 +238,13 @@ impl EntryStat {
     /// Renders the stat object with output akin to `gstat`.
     pub fn render_stat(&self) -> String {
         crate::presentation::render_stat(self)
+    }
+
+    /// Renders the stat object as a JSON [`String`].
+    pub fn to_json(&self) -> MkdevResult<String> {
+        serde_json::to_string_pretty(self).map_err(|e| Error::Serialisation {
+            cause: e.to_string(),
+            context: ErrorContext::Gather,
+        })
     }
 }

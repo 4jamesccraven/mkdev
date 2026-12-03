@@ -23,6 +23,10 @@ use super::*;
 pub struct Scry {
     /// The recipe to display.
     pub recipe: String,
+
+    /// Output as JSON.
+    #[arg(short, long)]
+    pub json: bool,
 }
 
 impl MkdevCommand for Scry {
@@ -33,9 +37,13 @@ impl MkdevCommand for Scry {
 
 pub fn scry_command(args: Scry, store: RecipeStore) -> MkdevResult<()> {
     let id = store.pick_id(args.recipe)?;
-    let stat = store.stat(&id)?;
+    let stat = store.stat(id)?;
 
-    print!("{}", stat.render_stat());
+    if args.json {
+        println!("{}", stat.to_json()?);
+    } else {
+        print!("{}", stat.render_stat());
+    }
 
     Ok(())
 }
