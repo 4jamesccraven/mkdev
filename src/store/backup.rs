@@ -94,10 +94,6 @@ impl RecipeStore {
                 .map(|p| format!("{}", p.display()))
                 .collect();
 
-            // format!(
-            //     "attempted to serialise non-existent store indices: {}",
-            //     false_indices
-            // ),
             return Err(Error::Invalid {
                 subject: t!("subject.index").into_owned(),
                 examples: Some(false_indices),

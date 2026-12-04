@@ -34,6 +34,12 @@ pub struct Import {
     pub input: PathBuf,
 
     /// Verify the integrity of the provided backup.
+    ///
+    /// This only verifies that it is able to have its file contents decoded from the tar in a way
+    /// that mkdev knows how to install. It does not guarantee that the file contents are able to be
+    /// parsed as valid recipes, nor that the target paths are writable.
+    ///
+    /// DO NOT USE UNTRUSTED BACKUPS!
     #[arg(short, long)]
     pub validate: bool,
 
@@ -72,8 +78,11 @@ pub fn import_command(args: Import, mut store: RecipeStore) -> MkdevResult<()> {
                     );
                 }
             }
-            Ok(_) => eprintln!("{}: Ok", args.input.display()),
-            Err(e) => eprintln!("{}: Err\n{}", args.input.display(), e),
+            Ok(_) => eprintln!("{}: OK", args.input.display()),
+            Err(e) => {
+                eprintln!("{}: ERROR", args.input.display());
+                return Err(e);
+            }
         }
 
         return Ok(());
