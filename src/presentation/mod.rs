@@ -30,6 +30,7 @@ pub use recipe_list::format_recipe_list;
 pub use render_stat::render_stat;
 
 use std::fmt::Display;
+use std::path::{Path, PathBuf};
 
 /// A helper that displays an option as "??" when it is [`None`].
 pub struct DisplayQuestion<T>(pub Option<T>);
@@ -41,4 +42,29 @@ impl<T: Display> Display for DisplayQuestion<T> {
             None => f.pad("??"),
         }
     }
+}
+
+/// Strips common prefices paths and displays only the different parts.
+pub fn truncate_path_delta<P>(paths: &[P]) -> Vec<String>
+where
+    P: AsRef<Path>,
+{
+    let common = paths
+        .iter()
+        .filter_map(|p| p.as_ref().parent())
+        .map(PathBuf::from)
+        .reduce(|a, b| {
+            a.components()
+                .zip(b.components())
+                .take_while(|(x, y)| x == y)
+                .map(|(x, _)| x.as_os_str())
+                .collect::<PathBuf>()
+        })
+        .unwrap_or_default();
+
+    paths
+        .iter()
+        .map(|p| p.as_ref().strip_prefix(&common).unwrap_or(p.as_ref()))
+        .map(|p| format!("[...]/{}", p.display()))
+        .collect()
 }
