@@ -75,6 +75,7 @@ pub fn check_command(args: Check, mut store: RecipeStore) -> MkdevResult<()> {
     for (id, e) in manifest_copy {
         let recipe = &e.recipe;
         let store_path = &e.store_path;
+        let store_basename = &e.store_path.file_name().unwrap_or(store_path.as_os_str());
         let kind = &e.kind;
 
         let filename_change = (!args.ignore_filename && !store.filename_matches_id(&id)?)
@@ -85,7 +86,7 @@ pub fn check_command(args: Check, mut store: RecipeStore) -> MkdevResult<()> {
         match filename_change {
             Some(ref new) if !args.write_changes => eprintln!(
                 "{id:>label_width$}: filename is '{}', should be '{}'",
-                store_path.display(),
+                store_basename.display(),
                 new.display(),
             ),
             Some(ref new) => store.rename_file(&id, new)?,
@@ -96,7 +97,7 @@ pub fn check_command(args: Check, mut store: RecipeStore) -> MkdevResult<()> {
             if !args.write_changes {
                 eprintln!("{id:>label_width$}: outdated version: {kind}");
             } else {
-                store.replace(&id, e.recipe)?;
+                _ = store.replace_in_place(&id, e.recipe)?;
             }
         }
     }

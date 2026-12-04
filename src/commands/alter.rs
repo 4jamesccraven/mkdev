@@ -51,7 +51,7 @@ pub fn alter_command(args: Alter, mut store: RecipeStore) -> MkdevResult<()> {
         }
 
         // Store the recipe's new path.
-        store.replace(&original_recipe, new_recipe)?;
+        _ = store.replace(&original_recipe, new_recipe)?;
     }
 
     Ok(())

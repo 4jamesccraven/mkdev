@@ -72,9 +72,87 @@ impl RecipeStore {
         Ok(store_path)
     }
 
+    /// Replace the recipe at `recipe_id` with a different one.
+    ///
+    /// After this method is called, it is **not** guaranteed that the manifest contains the
+    /// original `recipe_id`, as the new recipe may have a different derived ID, especially when it
+    /// has a different name than the original.
+    ///
+    /// Returns the key of the new entry.
+    pub fn replace<K>(&mut self, recipe_id: K, new_recipe: Recipe) -> MkdevResult<RecipeId>
+    where
+        K: Into<RecipeId>,
+    {
+        // Verify that the ID exists in the first place.
+        let key = self.pick_raw(&recipe_id.into())?.clone();
+        // Get the current store path associated with the entry.
+        let current_store_path = self.manifest[&key].store_path.clone();
+
+        // Canonicalise the new recipe, and get its new ID and store path.
+        let new_recipe = new_recipe.into_canonical();
+        let new_id = new_recipe.as_id();
+        let new_store_path = current_store_path
+            .parent()
+            .unwrap_or(&self.default_dir)
+            .join(Self::store_name(&new_recipe));
+
+        // Save the recipe to disk and update the manifest.
+        let dir = new_store_path.parent().expect("default provided above");
+        self.save_in(dir, new_recipe)?;
+
+        // If there was a different starting file, we remove it.
+        if current_store_path != new_store_path {
+            fs::remove_file(&current_store_path, ErrorContext::Imprint)?;
+        }
+
+        // If there was a different original key we remove it.
+        if key != new_id {
+            _ = self
+                .manifest
+                .remove(&key)
+                .expect("`RecipeStore::replace`: original recipe ID could not be removed");
+        }
+
+        Ok(new_id)
+    }
+
+    /// Replaces the recipe at `recipe_id` with a different one. Unlike [`RecipeStore::replace`],
+    /// this preserves the path of the original entry in the filesystem.
+    ///
+    /// After this method is called, it is **not** guaranteed that the manifest contains the
+    /// original `recipe_id`, as the new recipe may have a different derived ID, especially when it
+    /// has a different name than the original.
+    ///
+    /// Note: This does not _literally_ happen in place. The resulting outcome is **as if it were**
+    /// in-place.
+    ///
+    /// Returns the key of the new entry.
+    pub fn replace_in_place<K>(&mut self, recipe_id: K, new_recipe: Recipe) -> MkdevResult<RecipeId>
+    where
+        K: Into<RecipeId>,
+    {
+        let key = self.pick_raw(&recipe_id.into())?.clone();
+        let current_path = self.manifest[&key].store_path.clone();
+
+        let original_name = current_path
+            .file_name()
+            .ok_or(Error::NoFileName)?
+            .to_os_string();
+
+        let new_id = self.replace(key, new_recipe)?;
+
+        if self.manifest[&new_id].store_path != current_path {
+            self.rename_file(new_id.clone(), PathBuf::from(original_name))?;
+        }
+
+        Ok(new_id)
+    }
+
     /// Renames the file associated with the given recipe.
     ///
     /// `new_name` should be a **basename**, like the one supplied by [`RecipeStore::store_name`].
+    /// Absolute paths will work sometimes, but will cause a panic if they happen to cross device
+    /// boundaries (see source code).
     ///
     /// This operation is atomic---if the path is changed, so does the entry in the store, if not it
     /// does not change.
@@ -133,49 +211,6 @@ impl RecipeStore {
             .remove(&query)
             .expect("manifest guaranteed to contain this id.");
         Ok(entry_path)
-    }
-
-    /// Replace the recipe at `recipe_id` with a different one.
-    ///
-    /// After this method is called, it is **not** guaranteed that the manifest contains the
-    /// original `recipe_id`, as the new_recipe may have a different derived ID, especially when it
-    /// has a different name than the original.
-    pub fn replace<K>(&mut self, recipe_id: K, new_recipe: Recipe) -> MkdevResult<()>
-    where
-        K: Into<RecipeId>,
-    {
-        // Verify that the ID exists in the first place.
-        let key = self.pick_raw(&recipe_id.into())?.clone();
-
-        // Canonicalise the new recipe
-        let new_recipe = new_recipe.into_canonical();
-
-        // Get the store paths associated with the current and updated values.
-        let current_store_path = self.manifest[&key].store_path.clone();
-
-        let updated_store_path = current_store_path
-            .parent()
-            .unwrap_or(&self.default_dir)
-            .join(Self::store_name(&new_recipe));
-
-        // If the paths are different, extra steps have to be taken to remove the old value...
-        let cleanup = current_store_path != updated_store_path;
-
-        // Save the recipe to disk and update the manifest.
-        let dir = updated_store_path.parent().expect("default provided above");
-        self.save_in(dir, new_recipe)?;
-
-        // If there was a different starting file, we remove it.
-        if cleanup {
-            fs::remove_file(&current_store_path, ErrorContext::Imprint)?;
-            // If the paths were different, so was the ID. The stale ID must be removed.
-            _ = self
-                .manifest
-                .remove(&key)
-                .expect("`RecipeStore::replace`: original recipe ID could not be removed");
-        }
-
-        Ok(())
     }
 
     // ------------------------------------------------------------
