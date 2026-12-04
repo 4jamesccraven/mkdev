@@ -41,6 +41,7 @@ use strum::{EnumDiscriminants, VariantArray};
 #[command(
     // Metadata
     name = "mkdev",
+    bin_name = "mk",
     version = crate_version!(),
     long_version = concat!(
         crate_version!(), " --- ", crate_description!(),
