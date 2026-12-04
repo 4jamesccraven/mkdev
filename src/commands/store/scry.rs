@@ -17,11 +17,16 @@
 //! Implementation of `mk store scry`.
 //!
 //! This command has output similar to GNU stat.
+use clap_complete::ArgValueCompleter;
+
+use crate::cli::completion::recipe_completer;
+
 use super::*;
 
 #[derive(Parser, Debug)]
 pub struct Scry {
     /// The recipe to display.
+    #[arg(add = ArgValueCompleter::new(recipe_completer))]
     pub recipe: String,
 
     /// Output as JSON.

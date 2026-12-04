@@ -19,6 +19,7 @@
 //! For examining the exact contents of a recipe on disk.
 use super::MkdevCommand;
 
+use crate::cli::completion::recipe_completer;
 use crate::error::{Error, MkdevResult};
 use crate::recipe::RecipeStore;
 
@@ -26,10 +27,12 @@ use std::io::Write;
 use std::process::{Command, Stdio};
 
 use clap::{Parser, ValueHint};
+use clap_complete::ArgValueCompleter;
 
 #[derive(Parser, Debug)]
 pub struct Examine {
     /// The recipe(s) whose contents should be displayed.
+    #[arg(add = ArgValueCompleter::new(recipe_completer))]
     pub recipes: Vec<String>,
 
     /// Show the path to the recipe instead of its contents.

@@ -17,17 +17,20 @@
 //! Implementation of `mk alter`.
 use super::MkdevCommand;
 
+use crate::cli::completion::recipe_completer;
 use crate::error::MkdevResult;
 use crate::recipe::RecipeStore;
 use crate::ui::run_editor;
 use crate::warning;
 
 use clap::Parser;
+use clap_complete::ArgValueCompleter;
 use rust_i18n::t;
 
 #[derive(Parser, Debug)]
 pub struct Alter {
     /// The recipe to edit
+    #[arg(add = ArgValueCompleter::new(recipe_completer))]
     pub recipe: String,
 }
 
