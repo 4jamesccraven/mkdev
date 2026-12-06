@@ -128,7 +128,9 @@ impl RecipeStore {
     /// Indexes the contents of a directory as manifest entries.
     ///
     /// Returns an iterator over the attempt to read each entry.
-    fn gather_dir<P>(dir: P) -> MkdevResult<impl Iterator<Item = MkdevResult<ManifestEntry>>>
+    pub(super) fn gather_dir<P>(
+        dir: P,
+    ) -> MkdevResult<impl Iterator<Item = MkdevResult<ManifestEntry>>>
     where
         P: AsRef<Path>,
     {
