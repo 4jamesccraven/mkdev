@@ -51,10 +51,11 @@ impl RecipeStore {
     //  Store Initialisation
     // ------------------------------------------------------------
 
-    /// Creates a [`RecipeStore`] from the standard store paths.
+    /// Creates a [`RecipeStore`] from the standard store index paths.
     ///
-    /// At present, the only directory indexed is the user-configured default recipe directory. This
-    /// directory, if unspecified by the user, resolves to `$XDG_DATA_HOME/mkdev`.
+    /// The directories are those specified in the [`Config`], specifically in
+    /// [`Config::recipe_dir`] and [`Config::extra_dirs`]. The default directory,
+    /// if unspecified by the user, resolves to `$XDG_DATA_HOME/mkdev`.
     ///
     /// For detailed information on the default location, see: [`dirs::data_dir`]
     pub fn gather() -> MkdevResult<Self> {
@@ -92,22 +93,28 @@ impl RecipeStore {
                 .expect("`RecipeStore::from_indices` called with no indices.")
                 .as_ref(),
         );
+        let indices: Vec<_> = dirs.iter().map(|p| p.as_ref().to_path_buf()).collect();
 
         let mut valid = HashMap::new();
         let mut invalid = Vec::new();
-        for dir in dirs {
-            let p_ref = dir.as_ref();
-            if !p_ref.is_dir() {
+
+        for index in &indices {
+            if !index.is_dir() {
                 continue;
             }
 
-            let (v, i) = Self::gather_dir(p_ref)?;
-
-            valid.extend(v);
-            invalid.extend(i);
+            for result in Self::gather_dir(index)? {
+                match result {
+                    Ok(e) => {
+                        let id = e.recipe.as_id();
+                        _ = valid.insert(id, e);
+                    }
+                    Err(e) => {
+                        invalid.push(e);
+                    }
+                }
+            }
         }
-
-        let indices = dirs.iter().map(|p| p.as_ref().to_path_buf()).collect();
 
         let store = Self {
             manifest: valid,
@@ -120,58 +127,44 @@ impl RecipeStore {
 
     /// Indexes the contents of a directory as manifest entries.
     ///
-    /// For each entry, if it is valid it is added to a partial manifest, and if it's not, the
-    /// invalid path is stored in a list with all the others. The function itself only errs if the
-    /// directory cannot be read.
-    fn gather_dir<P>(dir: P) -> MkdevResult<(HashMap<RecipeId, ManifestEntry>, Vec<Error>)>
+    /// Returns an iterator over the attempt to read each entry.
+    fn gather_dir<P>(dir: P) -> MkdevResult<impl Iterator<Item = MkdevResult<ManifestEntry>>>
     where
         P: AsRef<Path>,
     {
-        let mut valid = HashMap::new();
-        let mut invalid = Vec::new();
-
         // Generally speaking the only way the entry can be invalid is because the directory itself
         // can't be read or becomes unavailable, so we just map it to a generic fs denied error.
-        let entries = fs::read_dir(&dir, ErrorContext::Gather)?.map(|e| {
-            e.map_err(|_| Error::FsDenied {
-                which: dir.as_ref().to_owned(),
-                context: ErrorContext::Gather,
+        let entries = fs::read_dir(&dir, ErrorContext::Gather)?
+            .map(|e| {
+                e.map_err(|_| Error::FsDenied {
+                    which: dir.as_ref().to_owned(),
+                    context: ErrorContext::Gather,
+                })
             })
-        });
+            .collect::<Result<Vec<_>, Error>>()?;
 
-        for entry in entries {
-            let entry = entry?.path();
+        Ok(entries.into_iter().filter_map(|e| {
+            let entry = e.path();
 
-            // If the path doesn't correspond to a file, or the file isn't a format we support (as
-            // inferred by its extension), or if it has no extension, we skip it.
-            let Some(ext) = get_recipe_ext(&entry) else {
-                continue;
+            // Skip files whose extensions don't match something mkdev can read.
+            let ext = get_recipe_ext(&entry)?;
+
+            let payload = match fs::read_to_string(&entry, ErrorContext::Gather) {
+                Ok(s) => s,
+                Err(e) => return Some(Err(e)),
             };
 
-            #[expect(clippy::single_match, reason = "Future formats to be added")]
             match ext {
-                "toml" => {
-                    let payload = fs::read_to_string(&entry, ErrorContext::Gather)?;
-
-                    match Recipe::from_toml(&payload) {
-                        Ok((r, kind)) => {
-                            _ = valid.insert(
-                                r.as_id(),
-                                ManifestEntry {
-                                    store_path: entry,
-                                    recipe: r,
-                                    kind,
-                                },
-                            )
-                        }
-                        Err(e) => invalid.push(e),
-                    }
-                }
-                _ => {}
+                "toml" => Some(
+                    Recipe::from_toml(&payload).map(|(recipe, kind)| ManifestEntry {
+                        store_path: entry,
+                        recipe,
+                        kind,
+                    }),
+                ),
+                _ => unreachable!("unsupported format escaped filter"),
             }
-        }
-
-        Ok((valid, invalid))
+        }))
     }
 
     // ------------------------------------------------------------
