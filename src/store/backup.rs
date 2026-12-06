@@ -100,12 +100,15 @@ impl RecipeStore {
             });
         }
 
-        let selected: HashSet<_> = selected.into_iter().collect();
-        let paths: Vec<_> = self
-            .pick_all()
-            .paths()
-            .filter_map(|p| selected.contains(p.parent()?).then_some(p))
-            .collect();
+        let mut paths = Vec::new();
+        for index in selected {
+            // Add the paths to backup from this index, propagating errors.
+            paths.extend(
+                Self::gather_dir(index)?
+                    .map(|result| result.map(|e| e.store_path))
+                    .collect::<Result<Vec<_>, _>>()?,
+            );
+        }
 
         let backup = StoreBackup::from_paths(&paths);
         backup.into_tar(on_progress)
