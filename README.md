@@ -1,16 +1,15 @@
 ![image](./logo/mkdev-logo.svg)
 <div align="center">
 
+ ![image](https://img.shields.io/badge/release-3.6.0-orange?color=F1920D)
+ ![image](https://img.shields.io/badge/license-GPLv3_or_later-orange?color=F1920D)
+ [![image](https://img.shields.io/badge/documentation-🔗-orange?color=F1920D)](https://github.com/4jamesccraven/mkdev/wiki)
+ 
   **A home for your personal project templates — Capture, Store, Instantiate**
 
   A passion project written with love, care, and **human** judgement
 
 </div>
-
-![image](https://img.shields.io/badge/release-3.6.0-orange)
-![image](https://img.shields.io/badge/license-GPLv3_or_later-orange)
-[![image](https://img.shields.io/badge/documentation-🔗-orange)](https://github.com/4jamesccraven/mkdev/wiki)
-[![Packaging status](https://repology.org/badge/tiny-repos/mkdev.svg)](https://github.com/4jamesccraven/mkdev/wiki/Installing)
 
 A CLI Tool for Tinkerers
 ------------------------
