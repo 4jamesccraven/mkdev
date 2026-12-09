@@ -14,7 +14,14 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
+use shadow_rs::{BuildPattern, ShadowBuilder};
+
 fn main() {
+    ShadowBuilder::builder()
+        .build_pattern(BuildPattern::Lazy)
+        .build()
+        .unwrap();
+
     let manifest = std::fs::read_to_string("Cargo.toml").unwrap();
     let manifest: toml::Value = toml::from_str(&manifest).unwrap();
 

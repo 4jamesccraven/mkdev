@@ -15,7 +15,18 @@ rustPlatform.buildRustPackage {
   nativeBuildInputs = [
     installShellFiles
     writableTmpDirAsHomeHook
+    pkg-config
   ];
+
+  buildInputs = [
+    libgit2
+  ];
+
+  # Allow the shadow crate to determine what time it actually
+  # is rather than setting it to a reproducible date.
+  preBuild = ''
+    unset SOURCE_DATE_EPOCH
+  '';
 
   postInstall = ''
     installShellCompletion --cmd mk \

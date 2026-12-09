@@ -43,6 +43,10 @@
               ;
           };
 
+          shellHook = ''
+            unset SOURCE_DATE_EPOCH
+          '';
+
           RUST_SRC_PATH = "${pkgs.rustPlatform.rustLibSrc}";
         };
       });

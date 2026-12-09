@@ -1,13 +1,12 @@
 use clap::builder::Styles;
 use clap::builder::styling::{AnsiColor, Color};
+use const_format::concatcp;
 use indicatif::ProgressStyle;
 
 /// Mkdev's accent colour (RGB).
 pub const MKDEV_ACCENT_RGB: (u8, u8, u8) = (241, 146, 13);
-#[rustfmt::skip]
-macro_rules! mkdev_accent_hex { () => { "#F1920D" }; }
 /// Mkdev's accent colour (HEX).
-pub const MKDEV_ACCENT_HEX: &str = mkdev_accent_hex!();
+pub const MKDEV_ACCENT_HEX: &str = "#F1920D";
 
 /// CLI styling for mkdev.
 pub fn mkdev_cli_style() -> Styles {
@@ -26,9 +25,9 @@ pub fn mkdev_cli_style() -> Styles {
 
 /// Progress bar styling for mkdev.
 pub fn mkdev_pb_style() -> ProgressStyle {
-    ProgressStyle::with_template(concat!(
+    ProgressStyle::with_template(concatcp!(
         "[{bar:40.",
-        mkdev_accent_hex!(),
+        MKDEV_ACCENT_HEX,
         "/black}] ",
         "{pos:>4}/{len:4} {wide_msg}"
     ))
