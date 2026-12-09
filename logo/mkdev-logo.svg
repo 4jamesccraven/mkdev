@@ -2,32 +2,39 @@
 <!-- Created with Inkscape (http://www.inkscape.org/) -->
 
 <svg
-   width="107.72213mm"
-   height="28.041759mm"
-   viewBox="0 0 107.72213 28.041759"
+   width="1200"
+   height="400"
+   viewBox="0 0 317.5 105.83333"
    version="1.1"
    id="svg1"
-   inkscape:version="1.4.3 (0d15f75042, 2025-12-25)"
+   inkscape:version="1.4.4 (dcaf3e7d9e, 2026-05-05)"
    sodipodi:docname="mkdev-logo.svg"
    xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
    xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
    xmlns="http://www.w3.org/2000/svg"
    xmlns:svg="http://www.w3.org/2000/svg">
+  <style>
+    @media (prefers-color-scheme: dark) {
+      #logo-text {
+        fill: #E5E5E5 !important;
+      }
+    }
+  </style>
   <sodipodi:namedview
      id="namedview1"
-     pagecolor="#ffffff"
-     bordercolor="#000000"
-     borderopacity="0.25"
-     inkscape:showpageshadow="2"
-     inkscape:pageopacity="0.0"
+     pagecolor="#505050"
+     bordercolor="#eeeeee"
+     borderopacity="1"
+     inkscape:showpageshadow="0"
+     inkscape:pageopacity="0"
      inkscape:pagecheckerboard="0"
-     inkscape:deskcolor="#d1d1d1"
+     inkscape:deskcolor="#505050"
      inkscape:document-units="mm"
-     inkscape:zoom="2.0888418"
-     inkscape:cx="170.66874"
-     inkscape:cy="34.708229"
-     inkscape:window-width="2449"
-     inkscape:window-height="1034"
+     inkscape:zoom="0.75633418"
+     inkscape:cx="591.66968"
+     inkscape:cy="279.63829"
+     inkscape:window-width="1669"
+     inkscape:window-height="1054"
      inkscape:window-x="0"
      inkscape:window-y="0"
      inkscape:window-maximized="1"
@@ -37,58 +44,25 @@
   <g
      inkscape:label="Layer 1"
      inkscape:groupmode="layer"
-     id="layer1"
-     transform="translate(-54.227846,-125.55509)">
-    <text
-       xml:space="preserve"
-       style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:3.175px;font-family:'FiraCode Nerd Font Mono',monospace;-inkscape-font-specification:'FiraCode Nerd Font Mono',monospace;writing-mode:lr-tb;direction:ltr;fill:#ffa500;stroke-width:0.265;stroke-dasharray:none;stroke:#ffa500;fill-opacity:1;stroke-opacity:1"
-       x="53.38118"
-       y="126.82509"
-       id="text1"><tspan
-         sodipodi:role="line"
-         id="tspan1"
-         style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-family:'FiraCode Nerd Font Mono',monospace;-inkscape-font-specification:'FiraCode Nerd Font Mono',monospace;stroke-width:0.265;stroke-dasharray:none;stroke:#ffa500;fill:#ffa500;fill-opacity:1;stroke-opacity:1"
-         x="53.38118"
-         y="126.82509">┌──────────────────────────────────────────────────────┐</tspan><tspan
-         sodipodi:role="line"
-         style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-family:'FiraCode Nerd Font Mono',monospace;-inkscape-font-specification:'FiraCode Nerd Font Mono',monospace;stroke-width:0.265;stroke-dasharray:none;stroke:#ffa500;fill:#ffa500;fill-opacity:1;stroke-opacity:1"
-         x="53.38118"
-         y="130.79384"
-         id="tspan2">│               __       __             _____   ______ │</tspan><tspan
-         sodipodi:role="line"
-         style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-family:'FiraCode Nerd Font Mono',monospace;-inkscape-font-specification:'FiraCode Nerd Font Mono',monospace;stroke-width:0.265;stroke-dasharray:none;stroke:#ffa500;fill:#ffa500;fill-opacity:1;stroke-opacity:1"
-         x="53.38118"
-         y="134.76259"
-         id="tspan3">│    ____ ___  / /______/ /__ _   __   |__  /  / ____/ │</tspan><tspan
-         sodipodi:role="line"
-         style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-family:'FiraCode Nerd Font Mono',monospace;-inkscape-font-specification:'FiraCode Nerd Font Mono',monospace;stroke-width:0.265;stroke-dasharray:none;stroke:#ffa500;fill:#ffa500;fill-opacity:1;stroke-opacity:1"
-         x="53.38118"
-         y="138.73134"
-         id="tspan4">│   / __ `__ \/ //_/ __  / _ \ | / /    /_ &lt;  /___ \   │</tspan><tspan
-         sodipodi:role="line"
-         style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-family:'FiraCode Nerd Font Mono',monospace;-inkscape-font-specification:'FiraCode Nerd Font Mono',monospace;stroke-width:0.265;stroke-dasharray:none;stroke:#ffa500;fill:#ffa500;fill-opacity:1;stroke-opacity:1"
-         x="53.38118"
-         y="142.70009"
-         id="tspan5">│  / / / / / / ,&lt; / /_/ /  __/ |/ /   ___/ / ____/ /   │</tspan><tspan
-         sodipodi:role="line"
-         style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-family:'FiraCode Nerd Font Mono',monospace;-inkscape-font-specification:'FiraCode Nerd Font Mono',monospace;stroke-width:0.265;stroke-dasharray:none;stroke:#ffa500;fill:#ffa500;fill-opacity:1;stroke-opacity:1"
-         x="53.38118"
-         y="146.66884"
-         id="tspan6">│ /_/ /_/ /_/_/|_|\__,_/\___/|___/   /____(_)_____/    │</tspan><tspan
-         sodipodi:role="line"
-         style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-family:'FiraCode Nerd Font Mono',monospace;-inkscape-font-specification:'FiraCode Nerd Font Mono',monospace;stroke-width:0.265;stroke-dasharray:none;stroke:#ffa500;fill:#ffa500;fill-opacity:1;stroke-opacity:1"
-         x="53.38118"
-         y="150.63759"
-         id="tspan7">│                                                      │</tspan><tspan
-         sodipodi:role="line"
-         style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-family:'FiraCode Nerd Font Mono',monospace;-inkscape-font-specification:'FiraCode Nerd Font Mono',monospace;stroke-width:0.265;stroke-dasharray:none;stroke:#ffa500;fill:#ffa500;fill-opacity:1;stroke-opacity:1"
-         x="53.38118"
-         y="154.60634"
-         id="tspan8">└──────────────────────────────────────────────────────┘</tspan><tspan
-         sodipodi:role="line"
-         style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-family:'FiraCode Nerd Font Mono',monospace;-inkscape-font-specification:'FiraCode Nerd Font Mono',monospace;stroke-width:0.265;stroke-dasharray:none;stroke:#ffa500;fill:#ffa500;fill-opacity:1;stroke-opacity:1"
-         x="53.38118"
-         y="158.57509"
-         id="tspan9" /></text>
+     id="layer1">
+    <path
+       id="path2"
+       style="fill:#d9830c;fill-opacity:1;stroke-width:0.264999"
+       d="m 53.522963,3.930158 c 0,0 14.92647,17.70496 23.10401,25.882501 8.17754,8.17754 25.882497,23.104006 25.882497,23.104006 0,0 -17.704957,14.926467 -25.882497,23.104008 -8.17754,8.17754 -23.104,25.882507 -23.104,25.882507 0,0 -14.92647,-17.704968 -23.10401,-25.882508 -8.17754,-8.17754 -25.8824996,-23.104006 -25.8824996,-23.104006 0,0 17.7049596,-14.926467 25.8824996,-23.104008 8.17754,-8.17754 23.104,-25.8825 23.104,-25.8825 z"
+       sodipodi:nodetypes="cscscscsc" />
+    <path
+       id="path1"
+       style="fill:#f1920d;stroke-width:0.225258"
+       d="m 53.522972,11.276447 c 0,0 12.68801,15.049825 19.6392,22.001017 6.95119,6.95119 22.00101,19.639204 22.00101,19.639204 0,0 -15.04982,12.688012 -22.00101,19.639203 -6.95119,6.95119 -19.6392,22.00102 -19.6392,22.00102 0,0 -12.68801,-15.04983 -19.6392,-22.00102 -6.95119,-6.951191 -22.00102,-19.639203 -22.00102,-19.639203 0,0 15.04983,-12.688014 22.00102,-19.639204 6.95119,-6.951192 19.6392,-22.001017 19.6392,-22.001017 z"
+       sodipodi:nodetypes="cscscscsc" />
+    <path
+       id="text1"
+       style="font-size:70.5556px;font-family:Iceberg;-inkscape-font-specification:Iceberg;stroke-width:0.177098;fill:#1a1a1a"
+       d="m 39.601562,36.648438 c 0,11.021484 10e-7,22.042968 0,33.064453 1.909506,0 3.819011,0 5.728516,0 0,-8.753256 0,-17.506511 0,-26.259766 -0.721488,-0.706868 -1.439864,-1.416912 -2.160156,-2.125 0.716797,0 1.433594,0 2.15039,0 2.011875,4.038985 4.022506,8.07859 6.035157,12.117187 1.348307,10e-7 2.696614,0 4.044922,0 2.091867,-4.03835 4.18076,-8.078243 6.271484,-12.117187 0.735026,0 1.470052,0 2.205078,0 -0.7203,0.70808 -1.438657,1.418144 -2.160156,2.125 0,8.753255 0,17.50651 0,26.259766 1.908854,0 3.817708,0 5.726562,0 0,-11.197917 0,-22.395834 0,-33.59375 -2.976562,0 -5.953125,0 -8.929687,0 -1.632732,3.526126 -3.262818,7.053479 -4.894531,10.580078 -1.599545,-3.526722 -3.199612,-7.053208 -4.798829,-10.580078 -3.072916,0 -6.145833,0 -9.21875,0 0,0.176432 10e-7,0.352864 0,0.529297 z" />
+    <path
+       style="font-size:52.9167px;font-family:Manjari;-inkscape-font-specification:Manjari;fill:#1a1a1a;stroke-width:0.265"
+       d="m 135.43242,49.583532 q 0.85266,-1.369426 2.09289,-2.661338 1.24024,-1.291912 2.94556,-2.118735 1.70533,-0.826823 3.90158,-0.826823 3.28145,0 5.21932,1.576132 1.93787,1.550294 2.79053,4.263308 0.8785,2.713014 0.8785,6.149499 l 0.0258,13.022469 q 0,0.800985 -0.56845,1.369426 -0.56844,0.568441 -1.36942,0.568441 -0.80099,0 -1.36943,-0.568441 -0.56844,-0.594279 -0.56844,-1.395264 l -0.0258,-12.996631 q 0,-2.118735 -0.41341,-3.953249 -0.38757,-1.834515 -1.47278,-2.971397 -1.0852,-1.136882 -3.1781,-1.136882 -2.71302,0 -4.44418,1.16272 -1.73116,1.136882 -2.53214,2.997235 -0.80099,1.834515 -0.82683,3.901573 l -0.0517,13.099984 q 0,0.800985 -0.56844,1.369426 -0.56845,0.568441 -1.36943,0.568441 -0.80099,0 -1.36943,-0.568441 -0.56844,-0.59428 -0.56844,-1.395265 l -0.0258,-13.074145 q 0,-2.170411 -0.41341,-4.004926 -0.41341,-1.834514 -1.55029,-2.945558 -1.11105,-1.111044 -3.22978,-1.111044 -3.69487,0 -5.71025,2.273764 -1.98954,2.247926 -1.98954,5.787764 l -0.0258,13.15166 q 0,0.800985 -0.56844,1.369426 -0.56844,0.568441 -1.36943,0.568441 -0.80098,0 -1.36943,-0.568441 -0.56844,-0.594279 -0.56844,-1.395264 l -0.0258,-23.254409 q 0.0517,-0.800985 0.59428,-1.31775 0.54261,-0.542602 1.34359,-0.542602 0.82683,0 1.31775,0.542602 0.51677,0.516765 0.49093,1.343588 l 0.12919,3.048912 q 0.64596,-1.111044 1.80868,-2.247926 1.18855,-1.136883 2.68717,-1.912029 1.52446,-0.775147 3.1781,-0.775147 3.12643,0 5.14181,1.705323 2.04122,1.679485 2.99724,3.901573 z m 24.05539,-12.944954 q 0,-0.749309 0.51676,-1.266074 0.54261,-0.542602 1.29192,-0.542602 0.74931,0 1.29191,0.542602 0.5426,0.516765 0.51676,1.291912 v 20.153821 q 2.81637,-3.255617 5.83944,-6.304529 3.02308,-3.074749 5.96863,-6.201175 0.51677,-0.568442 1.31775,-0.568442 0.74931,0 1.26608,0.542603 0.5426,0.516765 0.5426,1.266074 0,0.749308 -0.51676,1.266073 l -8.86252,9.198411 9.22425,12.11813 q 0.38757,0.490927 0.38757,1.111044 0,0.749309 -0.5426,1.291912 -0.51676,0.516764 -1.26607,0.516764 -0.90434,0 -1.44694,-0.72347 l -8.88835,-12.014778 -3.02308,2.945559 v 7.906498 q 0,0.749309 -0.5426,1.291912 -0.51676,0.516765 -1.26607,0.516765 -0.74931,0 -1.29192,-0.542603 -0.5426,-0.542603 -0.51676,-1.291912 z m 34.70075,34.442363 q -3.514,0 -6.22702,-1.860353 -2.71301,-1.860353 -4.26331,-4.883426 -1.55029,-3.048911 -1.55029,-6.537073 0,-2.635499 0.90434,-5.090131 0.90434,-2.454632 2.55798,-4.366661 1.65365,-1.937868 3.90158,-3.07475 2.24792,-1.136882 4.90926,-1.136882 2.53215,0 4.62504,1.266073 2.0929,1.266074 3.66903,2.91972 v -11.67888 q 0,-0.800985 0.56844,-1.369427 0.56845,-0.568441 1.36943,-0.568441 0.82682,0 1.36943,0.568441 0.56844,0.568442 0.56844,1.369427 v 32.530333 q 0,0.800986 -0.56844,1.369427 -0.56844,0.568441 -1.36943,0.568441 -0.80098,0 -1.31775,-0.568441 -0.49093,-0.568441 -0.49093,-1.369427 l -0.12919,-2.48047 q -1.47278,1.498618 -3.64319,2.945559 -2.17041,1.446941 -4.88342,1.446941 z m 0.0775,-3.875735 q 2.6355,0 4.52169,-1.421103 1.88619,-1.421103 2.89388,-3.669029 1.00769,-2.247926 1.00769,-4.67672 0,-2.428794 -1.00769,-4.573367 -0.98185,-2.144573 -2.8422,-3.488161 -1.86035,-1.369426 -4.47002,-1.369426 -2.5063,0 -4.36666,1.446941 -1.86035,1.421102 -2.89388,3.694867 -1.03353,2.247926 -1.03353,4.728396 0,2.454632 1.00769,4.599205 1.03353,2.118735 2.86805,3.436485 1.86035,1.291912 4.31498,1.291912 z m 31.39345,3.849896 q -3.74654,0 -6.79545,-1.860352 -3.02307,-1.860353 -4.80591,-4.960941 -1.78284,-3.126426 -1.78284,-6.847131 0,-3.539838 1.67949,-6.537073 1.70532,-3.023073 4.5992,-4.857587 2.89388,-1.834515 6.45956,-1.834515 3.28145,0 6.02031,1.627809 2.76469,1.627808 4.41833,4.392499 1.67949,2.738853 1.67949,6.097823 0,1.188558 -0.43925,2.04122 -0.41341,0.852662 -1.55029,0.852662 h -18.81024 q 0.41342,2.144573 1.67949,3.979087 1.29191,1.808677 3.22978,2.919721 1.9637,1.111044 4.36666,1.111044 2.04122,0 4.00492,-0.904339 1.96371,-0.904338 3.22978,-2.48047 0.56844,-0.749308 1.52446,-0.749308 0.80098,0 1.36943,0.568441 0.56844,0.568441 0.56844,1.369426 0,0.697632 -0.46509,1.266073 -1.86035,2.273765 -4.57337,3.539838 -2.68717,1.266073 -5.6069,1.266073 z m 7.51893,-15.709645 q -0.23254,-2.015382 -1.36943,-3.669028 -1.13688,-1.679485 -2.89388,-2.661338 -1.757,-0.981853 -3.87573,-0.981853 -2.19625,0 -4.00493,1.007691 -1.80867,1.007691 -3.02307,2.661338 -1.18856,1.653647 -1.62781,3.64319 z m 6.53707,-9.482631 q 0,-0.749308 0.51676,-1.266073 0.54261,-0.542603 1.29191,-0.542603 0.51677,0 0.98186,0.335897 0.49092,0.310059 0.67179,0.775147 l 8.70749,19.688733 8.6558,-19.58538 q 0.20671,-0.43925 0.69764,-0.775147 0.49092,-0.335897 0.98185,-0.335897 0.74931,0 1.26607,0.542603 0.5426,0.516765 0.5426,1.266073 0,0.387574 -0.18086,0.749309 l -10.3353,23.331923 q -0.18086,0.43925 -0.67179,0.749309 -0.49093,0.335897 -0.98185,0.335897 -0.49093,0 -0.98186,-0.335897 -0.46508,-0.310059 -0.67179,-0.749309 L 239.87055,46.637973 q -0.15503,-0.310058 -0.15503,-0.775147 z"
+       id="logo-text"
+       aria-label="mkdev" />
   </g>
 </svg>
