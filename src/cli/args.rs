@@ -17,9 +17,9 @@
 //! Top-level parser for all of mkdev's commands.
 use super::style::mkdev_cli_style;
 
+use crate::build::CLAP_LONG_VERSION;
 use crate::commands::scry::Scry;
-#[expect(unused)]
-use crate::commands::{self, *};
+use crate::commands::*;
 use crate::config::{Config, MKDEV_CONFIG_VAR};
 use crate::error::MkdevResult;
 use crate::man::MkdevMan;
@@ -33,6 +33,7 @@ use clap::builder::FalseyValueParser;
 use clap::{
     CommandFactory, Parser, Subcommand, ValueEnum, crate_authors, crate_description, crate_version,
 };
+use const_format::concatcp;
 use rust_i18n::t;
 use strum::{EnumDiscriminants, VariantArray};
 
@@ -43,12 +44,14 @@ use strum::{EnumDiscriminants, VariantArray};
     name = "mkdev",
     bin_name = "mk",
     version = crate_version!(),
-    long_version = concat!(
+    long_version = concatcp!(
         crate_version!(), " --- ", crate_description!(),
         "\n© 2026 ", crate_authors!(), ".",
         "\nThis program is free software and comes with ABSOLUTELY NO WARRANTY.",
         "\nYou are welcome to redistribute this software under certain conditions.",
-        "\nSee <https://github.com/4jamesccraven/mkdev/blob/main/LICENSE> for more details."
+        "\nSee <https://github.com/4jamesccraven/mkdev/blob/main/LICENSE> for more details.",
+        "\n\nBuild Info:\n",
+        CLAP_LONG_VERSION
     ),
     author = crate_authors!(),
     about = crate_description!(),

@@ -24,6 +24,7 @@ pub mod utils;
 pub use utils::*;
 
 rust_i18n::i18n!("locales", fallback = "en");
+shadow_rs::shadow!(build);
 
 /// Initialises the locale setting from the user's environment.
 pub fn init_i18n() {

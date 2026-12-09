@@ -30,6 +30,7 @@ clap_complete = { version = "4.5.47", features = ["unstable-dynamic"] }
 clap_mangen = "0.2.26"
 colored = "3.0.0"
 confique = { version = "0.4.0", features = ["toml"] }
+const_format = "0.2.37"
 dirs = "5.0.1"
 documented = "0.10.0"
 flate2 = "1.1.11"
@@ -42,6 +43,7 @@ rust-i18n = "3.1.5"
 ser_nix = "0.2.2"
 serde = { version = "1.0.216", features = ["derive"] }
 serde_json = "1.0.140"
+shadow-rs = { version = "2.0.0", default-features = false }
 strum = { version = "0.28.0", features = ["derive"] }
 sys-locale = "0.3.2"
 tar = "0.4.46"
@@ -50,6 +52,7 @@ thiserror = "2.0.21"
 toml = "0.8.19"
 
 [build-dependencies]
+shadow-rs = "2.0.0"
 toml = "0.8.19"
 
 [profile.release]
