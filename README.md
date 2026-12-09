@@ -1,4 +1,11 @@
 ![image](./logo/mkdev-logo.svg)
+<div align="center">
+
+  **A home for your personal project templates — Capture, Store, Instantiate**
+
+  A passion project written with love, care, and **human** judgement
+
+</div>
 
 ![image](https://img.shields.io/badge/release-3.6.0-orange)
 ![image](https://img.shields.io/badge/license-GPLv3_or_later-orange)
