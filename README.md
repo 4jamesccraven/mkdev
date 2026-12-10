@@ -148,7 +148,7 @@ it under the terms of the GNU General Public License as published by
 the Free Software Foundation, either version 3 of the License, or
 (at your option) any later version. See the full license text for details.
 
-### Logo
+#### Logo
 Copyright © 2026 James C. Craven. All rights reserved.
 
 All rights to the logo are reserved by me. No permission is granted to reproduce, modify, redistribute, or otherwise use the logo except where permitted by applicable law or with prior written permission.
