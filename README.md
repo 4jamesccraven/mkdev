@@ -138,7 +138,7 @@ Contributing
 I would be happy to receive both issues and PRs so long as they are written by a human. I'm not anti-LLM per se, but this is a passion project,
 and I want to keep it hand-crafted. You can work _in conjunction_ with LLMs (as I do), but I don't want vibe-coded slop.
 
-Contributors must agree to the terms outline [here](https://github.com/4jamesccraven/mkdev/wiki/Contribution-Licensing-Information).
+Contributors must agree to the terms outlined [here](https://github.com/4jamesccraven/mkdev/wiki/Contribution-Licensing-Information).
 
 License
 -------
