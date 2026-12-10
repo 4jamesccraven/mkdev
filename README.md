@@ -11,49 +11,77 @@
 
 </div>
 
-A CLI Tool for Tinkerers
-------------------------
-mkdev is a tool for easily generating boilerplate in programs,
-scripts, and other projects.
+Quickstart
+----------
+### Installation
+Install on Linux or macOS with [cargo](https://rust-lang.org/tools/install/):
+```sh
+cargo install mkdev
+```
+
+> [!NOTE]
+> Other methods are available, e.g. Nix flakes, the AUR, and binary releases on GitHub.
+> ```sh
+> yay -S mkdev # AUR
+> nix profile install github:4jamesccraven/mkdev # Nix flake
+> ```
+>
+> See [this wiki page](https://github.com/4jamesccraven/mkdev/wiki/Installing) for full details on all the above methods.
+
+
+### Example Usage
+TODO
 
 Features
 --------
-- Automated copying and pasting of directories and their contents
-- Simple text substitutions based on user configurations
-- An fzf-powered shell script to quickly search through, deploy, and delete your
-  recipes
-- A [home-manager](https://nixos.wiki/wiki/Home_Manager) module to configure mkdev declaratively
-- A [wiki](https://github.com/4jamesccraven/mkdev/wiki) with information on how
-  to install, use, and configure mkdev
+### Architecturally Simple
+Underlying mkdev's project templates are simple TOML files that can be easily parsed and even read if you're brave!
+You never even have to see this files if you don't want to, though. mkdev generates, parses, and deploys the recipe data all on its own.
 
-Packaging Status
-----------------
-[![Packaging status](https://repology.org/badge/vertical-allrepos/mkdev.svg)](https://repology.org/project/mkdev/versions)
+Here's a **real** recipe that I have in my config to generate a bash script[^1]:
+```toml
+name = "shellscript"             # Unique identifier for the recipe
+description = "A shell script"   # Descriptions are optional, user-facing description of what the recipe does
 
-[Installation Guide](https://github.com/4jamesccraven/mkdev/wiki/Installing)
+[[contents]]                     # The recipe content data
+content = "#!/usr/bin/env bash"
+name = "{{name}}"
 
-History
-------
-Mkdev 3.0 is a spiritual successor to 2.0, which was written in python
-and functioned far differently. I originally wrote mkdev because I wanted
-something for simple scripting like Makefile without writing a new file for
-every project. The script was hardcoded, which wasn't ideal for extensibility.
-1.2 improved on the idea by making it so users could write configs that would
-define the recipes. Unfortunately it was clunky, requiring nested directories
-and a poorly conceived config scheme. 2.0 improved on the structure of the config by
-flattening it, but this made it difficult for a human to read. In the end I had
-to make a custom, buggy built-in tui text editor... very cool, but definitely not
-ideal.
+[[languages]]                    # Language Metadata is auto-generated, and can be ignored via config
+colour = [137, 224, 81]
+name = "Shell"
+```
+[^1]: This is slightly cleaned and reorganized because mine is machine-generated, but the data is the same.
 
-So the motivation of this re-write was two-fold: improve the ergononmics of the
-program and to use a better-suited and *faster* language.
+### Easy to Template
+Use arbitrary shell commands to fill in data in file contents (and paths)! Text surrounded by double curly brackets gets replaced
+with whatever you want. This example uses the configs default substitutions (see `man 5 mkdev-config` or [the source]())
+```python
+'''
+{{name}}, my awesome python script!
+created: {{day}}/{{month}}/{{year}}
+'''
+print('Hello, {{user}}')
+```
+This will render to something like
+```python
+'''
+my-script, my awesome python script!
+created: 09/12/26
+'''
+print('Hello, Alice')
+```
 
-- [mkdev 1.2](https://github.com/4jamesccraven/mkdev/tree/4d4ac6dd5fe044b7ba3d71d610716b5f3b9685d7)
-- [mkdev 2.0](https://github.com/4jamesccraven/mkdev/tree/v2)
-
-
-Contributing
-------------
-Contributions, feature suggestions, and issues are welcomed.
-
-[Contribution Licensing Information](https://github.com/4jamesccraven/mkdev/wiki/Contribution-Licensing-Information)
+### Easy to Organize
+Recipes automatically group themselves based on a simple C++/Rust-like namespace syntax:
+```sh
+mk imprint python::script   # Recipe `script`  belonging to namespace `python`
+mk imprint python::library  # Recipe `library` belonging to namespace `python`
+mk list --no-description
+```
+Output:
+```
+--- python ---   # Namespace
+library (Python) # Recipe
+script (Python)  # Recipe
+```
