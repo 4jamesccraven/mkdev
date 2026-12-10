@@ -2,8 +2,8 @@
 <div align="center">
 
  ![image](https://img.shields.io/badge/release-3.6.0-orange?color=F1920D)
+ [![image](https://img.shields.io/badge/wiki-🔗-orange?color=F1920D)](https://github.com/4jamesccraven/mkdev/wiki)
  ![image](https://img.shields.io/badge/license-GPLv3_or_later-orange?color=F1920D)
- [![image](https://img.shields.io/badge/documentation-🔗-orange?color=F1920D)](https://github.com/4jamesccraven/mkdev/wiki)
  
   **A home for your personal project templates — Capture, Store, Instantiate**
 
