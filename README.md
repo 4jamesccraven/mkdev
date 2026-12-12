@@ -73,14 +73,15 @@ You never even have to see these files if you don't want to, though; mkdev handl
 Here's a **real** recipe that I have in my config to generate a bash script[^1]:
 ```toml
 name = "shellscript"             # Unique identifier for the recipe
-description = "A shell script"   # Descriptions are optional, user-facing description of what the recipe does
+description = "A shell script"   # Descriptions are optional, user-facing
+                                 #     description of what the recipe does
 
 [[contents]]                     # The recipe content data
 content = "#!/usr/bin/env bash"
 name = "{{name}}"
 
-[[languages]]                    # Language Metadata is auto-generated, and can be ignored via config
-colour = [137, 224, 81]
+[[languages]]                    # Language Metadata is auto-generated,
+colour = [137, 224, 81]          #     and can be ignored via config
 name = "Shell"
 ```
 [^1]: This is slightly cleaned and reorganized because mine is machine-generated, but the data is the same.
