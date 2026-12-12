@@ -115,17 +115,7 @@ mk alter my-recipe
 
 ### Easy to Organise
 Recipes automatically group themselves based on a simple C++/Rust-like namespace syntax:
-```sh
-mk imprint python::script   # Recipe `script`  belonging to namespace `python`
-mk imprint python::library  # Recipe `library` belonging to namespace `python`
-mk list --no-description
-```
-Output:
-```
---- python ---
-library (Python)
-script (Python)
-```
+![image](https://raw.githubusercontent.com/4jamesccraven/mkdev-branding/main/assets/namespaces.gif)
 
 ### But Wait, There's More!
 - **Built with UX in mind** — mkdev ships with shell completions, man pages, and a deluge of coloured help messages!
