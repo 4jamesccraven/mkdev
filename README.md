@@ -36,21 +36,7 @@ Features
 --------
 ### Easy to Template
 Configure shell commands to make your recipes more dynamic! Text surrounded by double curly braces is replaced with the corresponding output. This example uses the configuration's default substitutions (see below)
-```python
-'''
-{{name}}, my awesome python script!
-created: {{day}}/{{month}}/{{year}}
-'''
-print('Hello, {{user}}')
-```
-This will render to something like
-```python
-'''
-my-script, my awesome python script!
-created: 09/12/26
-'''
-print('Hello, Alice')
-```
+![image](https://raw.githubusercontent.com/4jamesccraven/mkdev-branding/main/assets/substitutions.gif)
 <details>
  <summary>Default Config</summary>
 
