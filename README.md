@@ -75,29 +75,7 @@ colour = [137, 224, 81]
 
 ### Easy to Edit
 You can easily inspect and edit recipes with mkdev's built in recipe editor.
-
-Try it out:
-```sh
-mk alter my-recipe
-```
-<details>
- <summary>Editor Preview</summary>
- 
- ```
- $ mk alter python::script
- > Select the option to inspect/edit Add a file or directory
- > Current Value:
-   python::script
-   └── script.py
- > Path for the new content: pyproject.toml
- > File
- 
- > Select the option to inspect/edit Quit
- ? You have unsaved changes.  
- > Save changes and exit
-   Exit without saving
-   Cancel
- ```
+![image](https://raw.githubusercontent.com/4jamesccraven/mkdev-branding/main/assets/alter.gif)
 
 </details>
 
