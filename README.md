@@ -53,7 +53,7 @@ Configure shell commands to make your recipes more dynamic! Text surrounded by d
 </details>
 
 ### Conceptually Simple
-mkdev's project templates (recipes) are simple [TOML](https://toml.io) files that you can parse with external tools and even read if you're brave!
+mkdev's project templates (recipes) are just [TOML](https://toml.io) files that you can parse with external tools and even read if you're brave!
 You never even have to see these files if you don't want to, though; mkdev handles all the recipe data for you.
 
 Here's a **real** recipe that I have in my config to generate a bash script[^1]:
