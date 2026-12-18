@@ -1,11 +1,16 @@
-## Logo Info
-The text logo is generated using [toilet](http://caca.zoy.org/wiki/toilet):
-```
-toilet -f slant -F border "mkdev 3.x"
-```
+## Mkdev Logo
+This logo was created by me using Inkscape.
 
-The svg is generated in inkscape with the font "Fira Code NerdFont Mono". Set
-stroke+fill to CSS orange (#FFA500) and stroke width to 0.265mm.
+The fonts used in the logo are [Iceberg](https://github.com/cyrealtype/Iceberg)
+for the stylised "M" and [Manjari](https://github.com/smc/manjari) for the
+"mkdev" text. Both fonts are distributed under the [SIL Open Font
+License](https://spdx.org/licenses/OFL-1.1.html).
 
-- [FiraCode License](https://github.com/tonsky/FiraCode/blob/e50b177465f32b2f439098c4fcf7451cf70adc6b/LICENSE)
-- [Nerd Font patch](https://www.nerdfonts.com/font-downloads)
+Copyright © 2026. All rights reserved.[^1]
+
+All rights to the logo are reserved by [me](https://github.com/4jamesccraven).
+No permission is granted to reproduce, modify, redistribute, or otherwise use
+the logo except where permitted by applicable law or with prior written
+permission.
+
+[^1]: This is temporary while I get the branding going. I will _almost certainly_ write up a more permissive policy in the future.
