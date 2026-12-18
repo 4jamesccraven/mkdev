@@ -26,7 +26,8 @@ cargo install mkdev
 > nix profile install github:4jamesccraven/mkdev # Nix flake
 > ```
 >
-> See [this wiki page](https://github.com/4jamesccraven/mkdev/wiki/Installing) for full details on all the above methods, and more.
+> See [this wiki page](https://github.com/4jamesccraven/mkdev/wiki/Installing)
+> for full details on all the above methods, and more.
 
 
 ### Example Usage
@@ -35,7 +36,9 @@ TODO
 Features
 --------
 ### Easy to Template
-Configure shell commands to make your recipes more dynamic! Text surrounded by double curly braces is replaced with the corresponding output. This example uses the configuration's default substitutions (see below)
+Configure shell commands to make your recipes more dynamic! Text surrounded by
+double curly braces is replaced with the corresponding output. This example
+uses the configuration's default substitutions (see below)
 ![image](https://raw.githubusercontent.com/4jamesccraven/mkdev-branding/main/assets/substitutions.gif)
 <details>
  <summary>Default Config</summary>
@@ -53,8 +56,10 @@ Configure shell commands to make your recipes more dynamic! Text surrounded by d
 </details>
 
 ### Conceptually Simple
-mkdev's project templates (recipes) are just [TOML](https://toml.io) files that you can parse with external tools and even read if you're brave!
-You never even have to see these files if you don't want to, though; mkdev handles all the recipe data for you.
+mkdev's project templates (recipes) are just [TOML](https://toml.io) files that
+you can parse with external tools and even read if you're brave! You never even
+have to see these files if you don't want to, though; mkdev handles all the
+recipe data for you.
 
 Here's a **real** recipe that I have in my config to generate a bash script[^1]:
 ```toml
@@ -71,7 +76,8 @@ content = "#!/usr/bin/env bash"
 name = "Shell"                   #     and can be ignored via config
 colour = [137, 224, 81]
 ```
-[^1]: This is slightly cleaned and reorganised because mine is machine-generated, but the data is the same.
+[^1]: This is slightly cleaned and reorganised because mine is
+    machine-generated, but the data is the same.
 
 ### Easy to Edit
 You can easily inspect and edit recipes with mkdev's built in recipe editor.
@@ -84,17 +90,25 @@ Recipes automatically group themselves based on a simple C++/Rust-like namespace
 ![image](https://raw.githubusercontent.com/4jamesccraven/mkdev-branding/main/assets/namespaces.gif)
 
 ### But Wait, There's More!
-- **Built with UX in mind** — mkdev ships with shell completions, man pages, and a deluge of colourful help messages!
-- **Tailor-made for scripting** — with easy conversions to JSON, TOML, Nix, or even null-separated lists, mkdev is a breeze to script around or incorporate into shell aliases.
-- **Back-ups, Integrity Checks, and Other Low-Level Tooling** — mkdev comes with several commands to debug your recipes or pass them along to other programs!
+- **Built with UX in mind** — mkdev ships with shell completions, man pages,
+  and a deluge of colourful help messages!
+- **Tailor-made for scripting** — with easy conversions to JSON, TOML, Nix, or
+  even null-separated lists, mkdev is a breeze to script around or incorporate
+  into shell aliases.
+- **Back-ups, Integrity Checks, and Other Low-Level Tooling** — mkdev comes
+  with several commands to debug your recipes or pass them along to other
+  programs!
 - **Actively Developed** — more features are coming soon...
 
 Contributing
 ------------
-I would be happy to receive both issues and PRs so long as they are written by a human. I'm not anti-LLM per se, but this is a passion project,
-and I want to keep it hand-crafted. You can work _in conjunction_ with LLMs (as I do), but I don't want vibe-coded slop.
+I would be happy to receive both issues and PRs so long as they are written by
+a human. I'm not anti-LLM per se, but this is a passion project, and I want to
+keep it hand-crafted. You can work _in conjunction_ with LLMs (as I do), but I
+don't want vibe-coded slop.
 
-Contributors must agree to the terms outlined [here](https://github.com/4jamesccraven/mkdev/wiki/Contribution-Licensing-Information).
+Contributors must agree to the terms outlined
+[here](https://github.com/4jamesccraven/mkdev/wiki/Contribution-Licensing-Information).
 
 License
 -------
@@ -107,4 +121,6 @@ the Free Software Foundation, either version 3 of the License, or
 #### Logo
 Copyright © 2026 James C. Craven. All rights reserved.
 
-All rights to the logo are reserved by me. No permission is granted to reproduce, modify, redistribute, or otherwise use the logo except where permitted by applicable law or with prior written permission.
+All rights to the logo are reserved by me. No permission is granted to
+reproduce, modify, redistribute, or otherwise use the logo except where
+permitted by applicable law or with prior written permission.
