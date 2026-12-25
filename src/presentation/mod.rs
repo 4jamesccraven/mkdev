@@ -44,7 +44,7 @@ impl<T: Display> Display for DisplayQuestion<T> {
     }
 }
 
-/// Strips common prefices paths and displays only the different parts.
+/// Strips common prefixes paths and displays only the different parts.
 pub fn truncate_path_delta<P>(paths: &[P]) -> Vec<String>
 where
     P: AsRef<Path>,

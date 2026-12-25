@@ -183,7 +183,7 @@ fn report_destructive_changes(destructive: Vec<CheckEntry>) -> MkdevResult<()> {
 
     // TODO: i18n
     crate::warning!(
-        "Renaming these file(s) would overwrite existing data. Resolve the conflicts manually, or pass `--force` to ovewrite the data."
+        "Renaming these file(s) would overwrite existing data. Resolve the conflicts manually, or pass `--force` to overwrite the data."
     );
     eprintln!("{list}");
     Err(Error::DestructiveAction { name: err_msg })
