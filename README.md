@@ -11,6 +11,10 @@
 
 </div>
 
+> [!WARNING]
+> This branch (the `next` branch) is deprecated, and may be deleted in the future!
+> For the new development branch, use `main`
+
 Quickstart
 ----------
 ### Installation
