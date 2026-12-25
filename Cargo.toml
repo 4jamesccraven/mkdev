@@ -6,7 +6,6 @@ authors = ["James Craven <4jamesccraven@gmail.com>"]
 description = "Save your boilerplate instead of writing it."
 license = "GPL-3.0-or-later"
 documentation = "https://github.com/4jamesccraven/mkdev/wiki"
-homepage = "https://github.com/4jamesccraven/mkdev"
 repository = "https://github.com/4jamesccraven/mkdev"
 readme = "README.md"
 categories = ["command-line-utilities", "template-engine"]
