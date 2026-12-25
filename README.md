@@ -29,6 +29,25 @@ cargo install mkdev
 > See [this wiki page](https://github.com/4jamesccraven/mkdev/wiki/Installing)
 > for full details on all the above methods, and more.
 
+> [!WARNING]
+> Prior to v3.6.0, the `main` branch was a stable branch. **This is no longer
+> the case**! I make no guarantees about stability for the `main` branch at any
+> given time.
+>
+> The old development branch, `next`, will not be deleted immediately, but it
+> may be in the future.
+>
+> Use one of the following:
+>
+> **Stable**
+> ```nix
+> inputs.mkdev.url = "github:4jamesccraven/mkdev?ref=stable";
+> ```
+> **Dev (Use with Caution!)**
+> ```nix
+> inputs.mkdev.url = "github:4jamesccraven/mkdev";
+> ```
+
 
 ### Example Usage
 <details>
